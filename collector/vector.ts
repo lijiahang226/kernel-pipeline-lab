@@ -1,4 +1,4 @@
-import { assignment, body, children, items, type Node, type SourceFile } from "./python.ts";
+import { assignment, body, children, items, params, type Node, type SourceFile } from "./python.ts";
 import { argumentsOf, product, type Env, type Tensor, type expressions } from "./expressions.ts";
 import type { Instruction, VectorProgram, Unit } from "../viewer/vector.ts";
 
@@ -25,7 +25,7 @@ const predicates =
 const unique = <T>(a: T[]) => [...new Set(a)];
 const isTensor = (x: unknown): x is Tensor =>
   !!x && typeof x === "object" && !Array.isArray(x) && "shape" in x;
-const maxInstructions = 2048;
+const maxInstructions = 16384;
 export function vectorTrace(
   file: SourceFile,
   scope: Node,
@@ -33,10 +33,11 @@ export function vectorTrace(
   expr: ReturnType<typeof expressions>,
   resolve: (t: Tensor, slot: number | undefined, n: Node) => Tensor,
   dialect: VectorProgram["dialect"],
+  macros: ReadonlyMap<string, Node> = new Map(),
 ) {
   const { text, fail, line } = file,
     { num, value, loop, tick } = expr;
-  const e = new Map(env),
+  let e = new Map(env),
     regs = new Map<string, Ref>(),
     arrays = new Map<string, number[]>(),
     mutable = new Set<string>();
@@ -267,6 +268,7 @@ export function vectorTrace(
       if (arrays.has(text(n.firstChild!))) fail(n, "Read before register definition at " + id);
       return { constant: optional(n) };
     }
+    if (n.name === "ConditionalExpression") return ref(num(c[2], e) ? c[0] : c[4]);
     if (["BinaryExpression", "UnaryExpression"].includes(n.name)) {
       const args = c.length === 3 ? [ref(c[0]), ref(c[2])] : [ref(c[1])];
       if (!args.some((a) => a.id !== undefined || a.lanes !== undefined)) return { constant: optional(n) };
@@ -278,6 +280,7 @@ export function vectorTrace(
       op = full.split(".").at(-1)!,
       isVmi = full.startsWith("T.vmi.");
     if (full === "T.get_thread_binding") return { lanes: threads };
+    if (full === "T.infinity" && pos.length === 1) return {};
     if (full === "T.Broadcast" || full === "T.extract_lane" || /^T\.(?:u?int|b?float)\d+x\d+$/.test(full)) {
       const width =
         op === "Broadcast" ? num(pos[1], e) : op === "extract_lane" ? 1 : Number(op.split("x")[1]);
@@ -435,7 +438,8 @@ export function vectorTrace(
         const id = text(left[0]);
         mutable.add(id);
         if (op.endsWith("local")) {
-          const shape = value(pos[0] ?? fail(n, "Missing register array shape."), e);
+          const extent = value(pos[0] ?? fail(n, "Missing register array shape."), e);
+          const shape = typeof extent === "number" ? [extent] : extent;
           if (!Array.isArray(shape) || !shape.every((v) => v > 0))
             return fail(n, "Expected register array shape.");
           arrays.set(id, shape);
@@ -493,13 +497,61 @@ export function vectorTrace(
       else if (!arrays.has(id)) e.delete(id);
     });
   }
+  let macroDepth = 0;
+  function invoke(call: Node, macro: Node) {
+    const { pos, kw } = argumentsOf(file, call);
+    const formal = params(macro);
+    if (macroDepth >= 12 || formal.length !== pos.length + kw.size)
+      return fail(call, "Check Vector macro arguments or recursion.");
+    const bindings = formal.map(([arg], i) => {
+      const id = text(arg),
+        actual = pos[i] ?? kw.get(id) ?? fail(call, "Missing " + id);
+      const source = text(actual),
+        scalar = e.get(source),
+        shape = arrays.get(source);
+      return { id, scalar, source, shape, reg: isTensor(scalar) || shape ? undefined : ref(actual) };
+    });
+    const outer = { e, regs, arrays, mutable };
+    e = new Map(e);
+    regs = new Map(regs);
+    arrays = new Map(arrays);
+    mutable = new Set(mutable);
+    for (const { id, scalar, reg, source, shape } of bindings) {
+      e.delete(id);
+      regs.delete(id);
+      arrays.delete(id);
+      mutable.delete(id);
+      if (shape) {
+        arrays.set(id, shape);
+        mutable.add(id);
+        for (const key of regs.keys()) if (key.startsWith(id + "[")) regs.delete(key);
+        for (const [key, v] of outer.regs)
+          if (key.startsWith(source + "[")) regs.set(id + key.slice(source.length), v);
+      }
+      if (scalar !== undefined) e.set(id, scalar);
+      else if (reg?.constant !== undefined) e.set(id, reg.constant);
+      if (reg) regs.set(id, reg);
+    }
+    macroDepth++;
+    visit(body(macro));
+    macroDepth--;
+    for (const { id, source, shape } of bindings)
+      if (shape)
+        for (const [key, v] of regs)
+          if (key.startsWith(id + "[")) outer.regs.set(source + key.slice(id.length), v);
+    ({ e, regs, arrays, mutable } = outer);
+  }
   function visit(tree: Node) {
     for (const c of children(tree)) {
       tick(c);
       if (c.name === ":" || c.name === "PassStatement") continue;
       if (c.name === "AssignStatement") assign(c);
-      else if (c.name === "ExpressionStatement") ref(c.firstChild!);
-      else if (c.name === "IfStatement") {
+      else if (c.name === "ExpressionStatement") {
+        const call = c.firstChild!;
+        const macro = call.name === "CallExpression" && macros.get(text(call.firstChild!));
+        if (macro) invoke(call, macro);
+        else ref(call);
+      } else if (c.name === "IfStatement") {
         const a = children(c);
         const test = children(a[1]);
         if (a.length === 3 && test.length === 3 && threadIds.has(text(test[0])) && text(test[1]) === "<") {
@@ -548,10 +600,10 @@ export function vectorTrace(
           if (old === undefined) e.delete(id);
           else e.set(id, old);
         } else {
-          const { start, end, id } = loop(c, e),
+          const { start, end, step, id } = loop(c, e),
             old = e.get(id);
-          if (end - start > 4096) fail(c, "Vector loop exceeds 4,096 iterations.");
-          for (let i = start; i < end; i++) {
+          if (Math.ceil((end - start) / step) > 4096) fail(c, "Vector loop exceeds 4,096 iterations.");
+          for (let i = start; i < end; i += step) {
             e.set(id, i);
             path.push(id + "=" + i);
             visit(body(c));

@@ -45,11 +45,27 @@ export function partitionCopies(
     partial = new Set<string>(),
     cuts = new Map<string, Set<number>>();
   const capacity = new Map(buffers.map((b) => [b.id, b.bytes]));
+  const definitions = new Map<string, number>();
   for (const [i, s] of steps.entries()) {
     if (s.kind !== "copy") {
       for (const id of [...s.reads, ...s.writes]) uncertain.add(id);
       continue;
     }
+    const [from, to] = copies[i] ?? [];
+    if (from?.runs?.length === 1 && to && buffers.find((b) => b.id === to.id)?.space === "L0B") {
+      const [start, end] = from.runs[0],
+        covered = definitions.get(from.id + ":" + start);
+      if (covered !== undefined && covered < end) {
+        uncertain.add(from.id);
+        s.programNote =
+          "L1 panel includes bytes without a known writer. Check padding. Dependencies use the whole allocation.";
+      }
+    }
+    if (to?.runs)
+      for (const [start, end] of to.runs) {
+        const key = to.id + ":" + start;
+        definitions.set(key, Math.max(end, definitions.get(key) ?? 0));
+      }
     for (const a of copies[i] ?? []) {
       if (!a) continue;
       const { id, runs } = a;

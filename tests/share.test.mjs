@@ -7,7 +7,7 @@ import { inspectPython } from "../collector/python.ts";
 import { ratesFor } from "../viewer/estimate.ts";
 import { summarizeBatch } from "../viewer/shape-batch.ts";
 import { analyzeDraft, restoreDraft, snapshot } from "../viewer/source-session.ts";
-import { encodeShare, decodeShare, linkFor } from "../viewer/share.ts";
+import { encodeShare, decodeShare, linkFor, presetShare } from "../viewer/share.ts";
 
 function source(name, rev) {
   const raw = readFileSync(new URL("../examples/" + name, import.meta.url), "utf8");
@@ -37,6 +37,27 @@ const run = (d, index) =>
     index,
   );
 const rawLink = (d) => "#kpl=1." + deflateSync(JSON.stringify(d)).toString("base64url");
+
+test("Share · omit edited hardware settings unless explicitly included", async () => {
+  const d = draft();
+  const { after } = await run(d);
+  const payload = snapshot(
+    d,
+    { view: "Pipeline", index: 0, mode: "Estimate", timing: ratesFor(d.launch.chip) },
+    after,
+  );
+  assert.equal(presetShare(payload), payload);
+  payload.state.timing.hbm = 1234;
+  payload.state.rates = { cubeGflops: 123, vectorGflops: 456, bandwidthGBs: 78 };
+  const safe = await decodeShare(await encodeShare(presetShare(payload)));
+  assert.equal(safe.state.timing, undefined);
+  assert.equal(safe.state.rates, undefined);
+  assert.equal(safe.chip, payload.chip);
+  assert.deepEqual(safe.values, payload.values);
+  const full = await decodeShare(await encodeShare(payload));
+  assert.deepEqual(full.state.timing, payload.state.timing);
+  assert.deepEqual(full.state.rates, payload.state.rates);
+});
 
 test("Share · replay the pinned kernel without source text, local paths or stale URL parameters", async () => {
   const d = draft();

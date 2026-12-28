@@ -21,8 +21,7 @@ export function sourceHints(side: SourceSide) {
   const expr = expressions(file, {});
   const fields = new Map(kernel.fields.map((f) => [f.name, f]));
   const defaults = new Map<string, Seed>();
-  const allowed = new Map<string, string[]>(),
-    axes = new Set<string>();
+  const allowed = new Map<string, string[]>();
   const calls: Choice[] = [];
   const multiples = new Map<string, (string | number)[]>();
   function constrain(key: string, values: string[]) {
@@ -41,6 +40,7 @@ export function sourceHints(side: SourceSide) {
     if (f.kind === "text")
       return typeof val === "string" && val.length > 0 && val.length <= 256 ? val : undefined;
     if (f.kind === "flag") return val === 1 ? "True" : val === 0 ? "False" : undefined;
+    if (f.kind === "float" && typeof val === "number" && Number.isFinite(val)) return String(val);
     return f.kind === "number" && Number.isSafeInteger(val) ? String(val) : undefined;
   }
   function bind(n: Node) {
@@ -72,13 +72,6 @@ export function sourceHints(side: SourceSide) {
       const name = text(p[0]),
         f = fields.get(name),
         ann = p.find((n) => n.name === "TypeDef");
-      const call = ann?.getChild("CallExpression");
-      if (call && /^T\.(?:StridedTensor|Tensor)$/.test(text(call.firstChild!))) {
-        const shape = items(call.getChild("ArgList")!)[0]?.[0];
-        if (shape?.name === "TupleExpression" || shape?.name === "ArrayExpression")
-          for (const part of items(shape))
-            if (part.length === 1 && fields.has(text(part[0]))) axes.add(text(part[0]));
-      }
       if (!f) continue;
       const members = ann?.getChild("MemberExpression")?.getChild("Subscript");
       if (members && /\bLiteral\s*\[/.test(text(ann!))) choices(name, members);
@@ -113,6 +106,16 @@ export function sourceHints(side: SourceSide) {
     }
   }
   const targetName = text(target.getChild("VariableName")!);
+  for (let p = entry.parent; p && p.from > target.from; p = p.parent) {
+    if (p.name !== "Body" || p.parent?.name !== "IfStatement") continue;
+    const parts = children(p.parent),
+      key = text(parts[1]);
+    if (parts.length > 5 || fields.get(key)?.kind !== "flag") continue;
+    defaults.set(key, {
+      value: parts[2].from === p.from ? "True" : "False",
+      origin: "Branch L" + line(parts[1]),
+    });
+  }
   const formal = params(target);
   const keys = formal.map((p) => text(p[0]));
   const cutoff = keys.indexOf("*");
@@ -171,5 +174,5 @@ export function sourceHints(side: SourceSide) {
       unique.add(id);
       calls.push({ origin: "Call L" + line(n), values: Object.fromEntries(values) });
     });
-  return { defaults, allowed, axes, calls, env: constants, multiples };
+  return { defaults, allowed, calls, env: constants, multiples };
 }

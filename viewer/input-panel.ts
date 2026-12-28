@@ -1,12 +1,17 @@
-import { inputPlan, type InputPlan } from "../collector/input-plan.ts";
-import { read, suggestions } from "../collector/shapes.ts";
-import type { SourceSide, BoundField } from "../collector/source-pair.ts";
+import { fillBlanks, inputPlan, type InputPlan } from "../collector/input-plan.ts";
+import { coreField, read, suggestions, trialControl } from "../collector/shapes.ts";
+import type { BoundField } from "../collector/source-pair.ts";
 import type { Launch } from "../collector/source.ts";
-import type { SourceDraft } from "./source-session.ts";
+import type { SourceDraft, InputSource } from "./source-session.ts";
+import { loadPreset, presetKey, scalarValues } from "./input-presets.ts";
 import type { shapeEditor } from "./shape-editor.ts";
 import { node, box, btn } from "./widgets.ts";
 
-export function inputPanel(chip: () => Launch["chip"], editor?: ReturnType<typeof shapeEditor>) {
+export function inputPanel(
+  chip: () => Launch["chip"],
+  selectChip: (value: Launch["chip"]) => void,
+  editor?: ReturnType<typeof shapeEditor>,
+) {
   const quick = box("input-choices"),
     fields = box("source-fields"),
     extra = box("source-fields"),
@@ -22,7 +27,44 @@ export function inputPanel(chip: () => Launch["chip"], editor?: ReturnType<typeo
   more.append(summary, extra, controlTitle, sub, controls);
   const info = box("input-info");
   info.setAttribute("role", "status");
-  const root = box("input-panel", quick, fields, info, more);
+  const status = node("span"),
+    notice = node("span");
+  notice.setAttribute("role", "status");
+  const save = btn("Save defaults", saveDefaults);
+  save.title =
+    "Save the chip and changed scalar inputs in this browser for the same files and kernel. Excludes arrays and batch rows.";
+  const forget = btn("Forget", () => {
+    try {
+      localStorage.removeItem(storageKey!);
+      forget.hidden = true;
+      notice.textContent = "Removed from this browser";
+    } catch {
+      notice.textContent = "Browser storage unavailable";
+    }
+  });
+  forget.title = "Remove saved defaults for this kernel. Current inputs stay in place.";
+  const fill = btn(
+    "Fill all blanks",
+    () => {
+      for (const [key, seed] of fillBlanks(plan, defaults(), chip(), mixed)) {
+        const input = inputs.get(key)!;
+        input.value = seed.value;
+        input.removeAttribute("aria-invalid");
+        sources.set(key, seed.origin);
+        manual.delete(key);
+        if (autoFields.has(key) && !["Chip", "Derived", "Trial", "Example"].includes(seed.origin))
+          edits.add(key);
+        else edits.delete(key);
+      }
+      refresh();
+      root.dispatchEvent(new Event("input", { bubbles: true }));
+    },
+    "border fill-blanks",
+  );
+  fill.title =
+    "Keep entered values. Use source defaults, then estimates and trial values for every empty field.";
+  const bar = box("input-presets", status, notice, fill, save, forget);
+  const root = box("input-panel", bar, quick, fields, info, more);
   const inputs = new Map<string, HTMLInputElement>(),
     labels = new Map<BoundField, HTMLLabelElement>();
   const autoFields = new Set<string>();
@@ -31,7 +73,33 @@ export function inputPanel(chip: () => Launch["chip"], editor?: ReturnType<typeo
     manual = new Set<string>();
   const defaults = () => Object.fromEntries(Array.from(inputs, ([k, e]) => [k, e.value.trim()]));
   let plan: InputPlan, mixed: boolean;
+  let storageKey: string | undefined;
   let chosen = "";
+  function saveDefaults() {
+    if (!storageKey) return;
+    const changes = Object.entries(defaults()).filter(
+      ([k, v]) =>
+        v &&
+        (edits.has(k) ||
+          (!["Derived", "Chip"].includes(sources.get(k) ?? "") && v !== plan.seeds.get(k)?.value)),
+    );
+    let values;
+    try {
+      values = scalarValues(plan.fields, Object.fromEntries(changes));
+    } catch (e) {
+      notice.textContent = (e as Error).message;
+      return;
+    }
+    try {
+      const data = JSON.stringify({ chip: chip(), values });
+      if (data.length > 65536) throw Error();
+      localStorage.setItem(storageKey, data);
+      forget.hidden = false;
+      notice.textContent = "Saved in this browser";
+    } catch {
+      notice.textContent = "Could not save in this browser";
+    }
+  }
   function sides(swap: boolean) {
     for (const [f, label] of labels) {
       if (!f.left || !f.right)
@@ -80,6 +148,7 @@ export function inputPanel(chip: () => Launch["chip"], editor?: ReturnType<typeo
             else edits.delete(k);
           }
           refresh();
+          root.dispatchEvent(new Event("input", { bubbles: true }));
           quick.querySelectorAll("button")[list.indexOf(choice)]?.focus();
         },
         "border",
@@ -114,18 +183,22 @@ export function inputPanel(chip: () => Launch["chip"], editor?: ReturnType<typeo
   }
   function refresh() {
     if (!plan || root.hidden) return;
-    const generated = suggestions(plan.fields, defaults(), chip(), mixed);
+    const generated = suggestions(plan.fields, defaults(), chip(), mixed, edits);
     for (const [key, input] of inputs)
       if (!edits.has(key)) {
         if (generated.has(key)) {
           input.value = generated.get(key)!;
-          sources.set(key, /cores|core_num|block_num/i.test(key) ? "Chip" : "Derived");
+          sources.set(key, coreField.test(key) ? "Chip" : "Derived");
         } else if (sources.get(key) === "Derived") {
           input.value = "";
           sources.delete(key);
         }
       }
     const values = defaults();
+    for (const f of plan.fields) {
+      if (f.kind === "array" && sources.get(f.name) === "Trial" && !edits.has(f.name))
+        values[f.name] = inputs.get(f.name)!.value = trialControl(f, values);
+    }
     choices(values);
     const summaryBits: string[] = [],
       pending: string[] = [],
@@ -178,7 +251,7 @@ export function inputPanel(chip: () => Launch["chip"], editor?: ReturnType<typeo
                 a[0] !== 0 ||
                 a.at(-1) !== tokens ||
                 a.some((v, i) => i && v <= a[i - 1])
-              : a.length !== seq
+              : a.length !== JSON.parse(generated.get(key)!).length
           )
             stale.push(key);
         } catch {
@@ -192,8 +265,23 @@ export function inputPanel(chip: () => Launch["chip"], editor?: ReturnType<typeo
     if (derived.length && count)
       summaryBits.push(derived.length + " auto " + (derived.length === 1 ? "array" : "arrays"));
     more.hidden = count === 0;
+    const total = inputs.size;
+    const examples = plan.fields.filter(
+      (f) =>
+        !manual.has(f.name) &&
+        (["Example", "Selected"].includes(sources.get(f.name) ?? "") ||
+          (sources.get(f.name) === "Derived" && f.kind === "array")),
+    ).length;
+    status.textContent =
+      `${total - pending.length}/${total} filled` +
+      (examples ? " · " + examples + (examples === 1 ? " example" : " examples") : "");
     summary.replaceChildren("More inputs (" + count + ")", node("span", "", summaryBits.join(" · ")));
+    fill.hidden = !pending.length;
+    const trial = plan.fields
+      .filter((f) => sources.get(f.name) === "Trial" && !manual.has(f.name))
+      .map((f) => f.name);
     const messages = [...problems];
+    if (trial.length) messages.push("Check trial values · " + trial.join(", "));
     if (pending.length) messages.unshift("Required · " + pending.join(", "));
     if (stale.length) messages.push("Check " + stale.join(", ") + " against this shape.");
     info.replaceChildren(messages.join(" · "));
@@ -205,18 +293,13 @@ export function inputPanel(chip: () => Launch["chip"], editor?: ReturnType<typeo
             manual.delete(key);
           }
           refresh();
+          root.dispatchEvent(new Event("input", { bubbles: true }));
         }),
       );
     info.hidden = !messages.length;
     editor?.refresh();
   }
-  function reveal() {
-    if (!more.hidden) more.open = true;
-    inputs.forEach((input) => {
-      if (!input.value.trim()) input.setAttribute("aria-invalid", "true");
-    });
-  }
-  function reset(left: SourceSide, right?: SourceSide, draft?: SourceDraft) {
+  function reset(left: InputSource, right?: InputSource, draft?: SourceDraft, restore = true) {
     fields.replaceChildren();
     extra.replaceChildren();
     controls.replaceChildren();
@@ -232,6 +315,13 @@ export function inputPanel(chip: () => Launch["chip"], editor?: ReturnType<typeo
     chosen = "";
     root.hidden = true;
     plan = inputPlan(left, right);
+    storageKey = presetKey(left, right);
+    const savedPreset = storageKey ? loadPreset(storageKey, plan.fields) : undefined;
+    const local = restore && !draft?.defaults ? savedPreset : undefined;
+    save.hidden = !storageKey;
+    forget.hidden = !savedPreset;
+    notice.textContent = local ? "Using local defaults" : "";
+    if (local) selectChip(local.chip);
     mixed = left.file.kernels[left.index ?? 0].mixed;
     const initial = Object.fromEntries(plan.fields.map((f) => [f.name, plan.seeds.get(f.name)?.value ?? ""]));
     const auto = suggestions(plan.fields, initial, chip(), mixed);
@@ -247,11 +337,31 @@ export function inputPanel(chip: () => Launch["chip"], editor?: ReturnType<typeo
       input.autocomplete = "off";
       input.setAttribute("aria-label", key);
       const saved = draft?.defaults && Object.hasOwn(draft.defaults, key) ? draft.defaults[key] : undefined;
-      input.value = saved ?? seed?.value ?? "";
+      const remembered = local && Object.hasOwn(local.values, key) ? local.values[key] : undefined;
+      input.value = saved ?? remembered ?? seed?.value ?? "";
       input.placeholder =
-        f.kind === "array" ? "0, 1" : f.kind === "text" ? "Text" : f.kind === "flag" ? "0 or 1" : "Integer";
+        f.kind === "array"
+          ? "0, 1"
+          : f.kind === "text"
+            ? "Text"
+            : f.kind === "flag"
+              ? "0 or 1"
+              : f.kind === "float"
+                ? "Number"
+                : "Integer";
       if (seed && input.value === seed.value) sources.set(key, seed.origin);
-      if (draft?.edited?.includes(key)) {
+      if (
+        !seed &&
+        saved &&
+        draft?.defaults &&
+        !draft.edited?.includes(key) &&
+        (f.kind !== "array" || saved === trialControl(f, draft.defaults))
+      )
+        sources.set(key, "Trial");
+      if (remembered !== undefined) {
+        sources.set(key, "Local");
+        edits.add(key);
+      } else if (draft?.edited?.includes(key)) {
         edits.add(key);
         manual.add(key);
       } else if (seed && auto.has(key) && seed.origin !== "Example" && saved === undefined) edits.add(key);
@@ -277,7 +387,10 @@ export function inputPanel(chip: () => Launch["chip"], editor?: ReturnType<typeo
       labels.set(f, label);
       inputs.set(key, input);
       const visible =
-        plan.fields.length <= 5 || plan.main.has(key) || diff || (!input.value && !auto.has(key));
+        plan.fields.length <= 5 ||
+        (plan.main.has(key) && fields.childElementCount < 4) ||
+        diff ||
+        (!input.value && !auto.has(key));
       (visible ? fields : f.kind === "array" ? controls : extra).append(label);
     }
     fields.hidden = !fields.childElementCount;
@@ -299,5 +412,5 @@ export function inputPanel(chip: () => Launch["chip"], editor?: ReturnType<typeo
     refresh();
     return plan.fields;
   }
-  return { root, reset, edits, defaults, sides, refresh, reveal };
+  return { root, reset, edits, defaults, sides, refresh, field: (key: string) => inputs.get(key) };
 }

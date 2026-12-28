@@ -84,6 +84,13 @@ function validate(data: SharedAnalysis) {
   return data;
 }
 
+export function presetShare(data: SharedAnalysis): SharedAnalysis {
+  const { timing, rates, ...state } = data.state;
+  const preset = ratesFor(data.chip);
+  if (!rates && (!timing || keys.every((k) => preset[k] === timing[k]))) return data;
+  return { ...data, state };
+}
+
 export async function encodeShare(data: SharedAnalysis) {
   const raw = new TextEncoder().encode(JSON.stringify(validate(data)));
   if (raw.length > maxBytes) throw Error(tooLong);

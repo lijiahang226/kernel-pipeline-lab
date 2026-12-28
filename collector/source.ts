@@ -2,6 +2,7 @@ import {
   assignment,
   body,
   children,
+  dynamicList,
   items,
   markerNames,
   params,
@@ -10,11 +11,23 @@ import {
   type Node,
   type SourceFile,
 } from "./python.ts";
-import { argumentsOf, expressions, product, type Env, type Inputs, type Tensor } from "./expressions.ts";
+import {
+  argumentsOf,
+  emptyScope,
+  stageScope,
+  expressions,
+  product,
+  widths,
+  type Env,
+  type Inputs,
+  type Tensor,
+  type Value,
+} from "./expressions.ts";
 import { analyzeTir, routes, type Tir, type Action } from "../viewer/tir.ts";
 import { sha256 } from "./pipe.ts";
 import { costs, type GridPath } from "../viewer/estimate.ts";
 import { vectorTrace } from "./vector.ts";
+import { summarizeParallel } from "./simt.ts";
 import type { VectorProgram } from "../viewer/vector.ts";
 
 import { chips } from "./source-settings.ts";
@@ -28,23 +41,6 @@ export interface Launch {
 import { localAccess, partitionCopies, type CopyFootprint } from "./regions.ts";
 import { stageOrder, type Stage } from "./stages.ts";
 type Step = Action & { gm?: number[][]; layout?: number[]; footprint?: CopyFootprint; position?: Stage };
-const widths = new Map(
-  Object.entries({
-    float16: 2,
-    bfloat16: 2,
-    float32: 4,
-    float64: 8,
-    int8: 1,
-    uint8: 1,
-    bool: 1,
-    int16: 2,
-    uint16: 2,
-    int32: 4,
-    uint32: 4,
-    int64: 8,
-    uint64: 8,
-  }),
-);
 const alloc = new Map(
   Object.entries({
     alloc_shared: "UB",
@@ -54,7 +50,9 @@ const alloc = new Map(
     alloc_l0b: "L0B",
     alloc_l0c: "L0C",
     Tensor: "GM",
+    Buffer: "GM",
     StridedTensor: "GM",
+    match_buffer: "GM",
     make_tensor_from_addr: "GM",
     view: "GM",
   }),
@@ -100,7 +98,9 @@ export async function analyzePython(
         ? !Array.isArray(v) || !v.every(Number.isSafeInteger)
         : f.kind === "text"
           ? typeof v !== "string" || !v.length
-          : !Number.isSafeInteger(v))
+          : f.kind === "float"
+            ? !Number.isFinite(v)
+            : !Number.isSafeInteger(v))
     )
       throw Error("Check " + f.name + ".");
   }
@@ -116,42 +116,119 @@ export async function analyzePython(
   let blocks = 0,
     sids = 1;
   const args = (n: Node) => argumentsOf(file, n);
-  const signature: unknown[] = [];
+  const signature = new Map<string, unknown[]>();
+  const matchedHandles = new Map<string, number>();
+  function invalid(n: Node, why: string, dimension?: number): never {
+    const definitions = new Map<string, Node>();
+    for (const statement of k.constants) {
+      const { left, right } = assignment(statement);
+      if (left.length === right.length) left.forEach((target, i) => definitions.set(text(target), right[i]));
+    }
+    if (dimension !== undefined) {
+      const tuple = definitions.get(text(n)) ?? n;
+      if (["TupleExpression", "ArrayExpression"].includes(tuple.name)) n = items(tuple)[dimension]?.[0] ?? n;
+    }
+    const key = text(n);
+    return fail(n, why, Object.hasOwn(inputs, key) ? key : undefined, definitions);
+  }
   function declare(id: string, n: Node, e: Env, formal = false): Tensor {
     const { op, pos, kw } = args(n);
     const method = op.slice(2),
       space = alloc.get(method);
     if (!space || !op.startsWith("T.")) return fail(n, "Unknown allocation " + op);
+    if (
+      method === "Buffer" &&
+      (!formal || pos.length > 2 || [...kw.keys()].some((key) => !["shape", "dtype"].includes(key)))
+    )
+      return fail(n, "Expected a dense T.Buffer with shape and dtype.");
     const at = (i: number, key: string) => pos[i] ?? kw.get(key) ?? fail(n, "Missing " + key + " for " + id);
+    const match = method === "match_buffer";
+    const handle = k.matches.get(n.from);
+    if (match) {
+      const src = at(0, "param");
+      if (!handle)
+        return fail(
+          src,
+          "Unsupported T.match_buffer source. Use a kernel handle instead of a buffer region.",
+        );
+      const previous = matchedHandles.get(handle);
+      if (previous !== undefined && previous !== n.from)
+        return fail(src, "Unsupported second binding for handle " + handle + ".");
+      matchedHandles.set(handle, n.from);
+      if (pos.length > 3) return fail(pos[3], "Unsupported positional argument after T.match_buffer dtype.");
+      for (const [key, arg] of kw) {
+        if (key === "scope" && /^["']global["']$/.test(text(arg))) continue;
+        if (!["param", "shape", "dtype", "strides"].includes(key))
+          return fail(arg, "Unsupported T.match_buffer option " + key + ".");
+        if (pos[["param", "shape", "dtype"].indexOf(key)])
+          return fail(arg, "Duplicate T.match_buffer argument " + key + ".");
+      }
+    }
     const base = method === "view" ? tensor(at(0, "buffer"), e) : undefined;
     const address = method === "make_tensor_from_addr";
-    const dimensions = value(at(base || address ? 1 : 0, "shape"), e);
-    const shape = typeof dimensions === "number" && space !== "GM" ? [dimensions] : dimensions;
-    const dtype = base?.dtype ?? value(at(method === "StridedTensor" || address ? 2 : 1, "dtype"), e);
-    if (
-      !Array.isArray(shape) ||
-      !shape.length ||
-      shape.length > 16 ||
-      !shape.every((a) => Number.isSafeInteger(a) && a > 0)
-    )
-      return fail(n, "Invalid shape for " + id);
-    if (typeof dtype !== "string" || !widths.has(dtype)) return fail(n, "Unsupported dtype for " + id);
+    const shapeArg = at(base || address || match ? 1 : 0, "shape");
+    const dimensions = value(shapeArg, e);
+    const shape = typeof dimensions === "number" && (space !== "GM" || match) ? [dimensions] : dimensions;
+    if (!Array.isArray(shape) || !shape.length || shape.length > 16)
+      return invalid(shapeArg, "Invalid shape for " + id + ". Expected 1 to 16 dimensions.");
+    const bad = shape.findIndex((a) => !Number.isSafeInteger(a) || a <= 0);
+    if (bad >= 0)
+      return invalid(
+        shapeArg,
+        "Invalid shape for " + id + ". Dimension " + (bad + 1) + " must be positive. Got " + shape[bad] + ".",
+        bad,
+      );
+    const dtypeArg = base
+      ? (pos[2] ?? kw.get("dtype"))
+      : match
+        ? (pos[2] ?? kw.get("dtype"))
+        : at(method === "StridedTensor" || address ? 2 : 1, "dtype");
+    const dtype = dtypeArg ? value(dtypeArg, e) : (base?.dtype ?? "float32");
+    if (typeof dtype !== "string" || !widths.has(dtype))
+      return invalid(dtypeArg ?? n, "Unsupported dtype for " + id + ". Choose a supported element type.");
     const bytes = product(shape) * widths.get(dtype)!;
-    if (!Number.isSafeInteger(bytes) || (base && (base.space !== "GM" || base.bytes !== bytes)))
+    if (!Number.isSafeInteger(bytes) || (base && base.bytes !== bytes))
       fail(n, "Invalid view or size for " + id);
-    let strides;
-    if (method === "StridedTensor" || (address && kw.has("strides"))) {
-      strides = value(at(address ? 3 : 1, "strides"), e);
+    if (base) {
       if (
-        !Array.isArray(strides) ||
-        strides.length !== shape.length ||
-        strides.some((s, i, a) => s < (i === shape.length - 1 ? 1 : a[i + 1] * shape[i + 1]))
+        !["GM", "UB"].includes(base.space) ||
+        strided.has(base.id) ||
+        partitioned.has(base.id) ||
+        pos[0]?.getChild("Subscript") ||
+        pos.length > 3 ||
+        [...kw.keys()].some((k) => !["buffer", "shape", "dtype"].includes(k))
       )
-        fail(n, "Invalid or overlapping strides.");
+        return fail(n, "Unsupported view. Use a complete, dense GM or UB allocation.");
+      reshaped.add(base.id);
+      return { ...base, shape, dtype };
     }
-    if (formal && launch.shared)
-      signature.push([
-        id,
+    let strides;
+    if (method === "StridedTensor" || ((address || match) && kw.has("strides"))) {
+      const strideArg = at(address || match ? 3 : 1, "strides");
+      strides = value(strideArg, e);
+      if (!Array.isArray(strides) || strides.length !== shape.length)
+        return invalid(strideArg, "Expected one stride per dimension for " + id + ".");
+      for (let i = strides.length - 1; i >= 0; i--) {
+        const minimum = i === shape.length - 1 ? 1 : strides[i + 1] * shape[i + 1];
+        if (strides[i] < minimum)
+          return invalid(
+            strideArg,
+            "Invalid or overlapping strides. Stride " +
+              (i + 1) +
+              " for " +
+              id +
+              " must be at least " +
+              minimum +
+              ".",
+            i,
+          );
+      }
+    }
+    if ((formal || match) && Array.isArray(inputs[id]) && inputs[id].length !== product(shape))
+      fail(n, "Supply " + product(shape) + " entries for " + id + ".", id);
+    if ((formal || match) && launch.shared)
+      signature.set(handle ?? id, [
+        handle ?? id,
         shape,
         dtype,
         strides ?? shape.map((_, i) => product(shape.slice(i + 1))),
@@ -173,10 +250,21 @@ export async function analyzePython(
   }
   function assign(n: Node, e: Env) {
     const { left, right } = assignment(n);
+    if (dynamicList(left, right, text)) {
+      for (const target of left) {
+        const id = text(target);
+        e.set(id, inputs[id] ?? fail(n, "Supply " + id + "."));
+      }
+      return;
+    }
     if (left.length !== right.length || left.some((a) => a.name !== "VariableName"))
       fail(n, "Expected a simple assignment.");
     const values = right.map((r, i) => {
       const id = text(left[i]);
+      if (r.name === "ConditionalExpression") {
+        const parts = children(r);
+        r = num(parts[2], e) ? parts[0] : parts[4];
+      }
       if (r.name === "CallExpression") {
         const op = text(r.firstChild!);
         if (op === "T.reshape") {
@@ -211,11 +299,9 @@ export async function analyzePython(
   for (const p of params(k.entry)) {
     const id = text(p[0]),
       call = p.find((c) => c.name === "TypeDef")?.getChild("CallExpression");
-    if (call && /^T\.(?:StridedTensor|Tensor)$/.test(text(call.firstChild!))) {
+    if (call && /^T\.(?:StridedTensor|Tensor|Buffer)$/.test(text(call.firstChild!))) {
       const t = declare(id, call, outer, true);
       outer.set(id, t);
-      if (Array.isArray(inputs[id]) && inputs[id].length !== product(t.shape))
-        fail(call, "Supply " + product(t.shape) + " entries for " + id + ".");
     }
   }
   const slices = new Map<string, Tensor>();
@@ -260,7 +346,7 @@ export async function analyzePython(
       ) {
         if (!partitioned.has(t.id)) {
           if (steps.some((s) => s.writes.includes(t.id) || s.reads.includes(t.id)) || t.shape[0] > 32)
-            fail(n, "Expected a fixed leading slot dimension.");
+            return r;
           used.delete(t.id);
           partitioned.add(t.id);
           for (let j = 0; j < t.shape[0]; j++) slice(t, String(j), true);
@@ -332,20 +418,53 @@ export async function analyzePython(
       });
     }
     function vector(n: Node, e: Env, simt: boolean) {
+      const summary = simt && summarizeParallel(file, n, e, expr);
+      if (summary) {
+        const { reads, writes, traffic, ops, work, uncertain } = summary;
+        if (!writes.length && !reads.length) return;
+        if (!writes.length || [...reads, ...writes].some((id) => partitioned.has(id)))
+          fail(n, "Expected a parallel write into a complete allocation.");
+        push(n, {
+          kind: "simd",
+          role: "Vector",
+          pipe: "VECTOR",
+          title: (uncertain ? "SIMT bound " : "SIMT ") + writes.map((id) => names.get(id)!.name).join(", "),
+          reads,
+          writes,
+          ops,
+          vectorWork: [work],
+          ...(traffic.some(Boolean) ? { direct: traffic } : {}),
+          programNote: uncertain
+            ? "Parallel summary includes all unresolved branches. Traffic and work are upper estimates."
+            : "Parallel summary counts per-element operations and explicit memory accesses.",
+        });
+        return;
+      }
       const ops: string[] = [],
         loads: string[] = [],
         stores: string[] = [];
       const src = text(n),
-        isVmi = /\bT\.vmi\./.test(src),
         parallel = /\bT\.Parallel\s*\(/.test(src);
-      const extended =
-        isVmi ||
+      let isVmi = false;
+      let extended =
         (!simt && parallel) ||
-        /\bT\.simd\.(vld2|vst2|vgather[2b]|vscatter|pst|pld|vsstb|make_ubuf_ptr)\b/.test(src) ||
         (simt &&
           /\bT\.(get_thread_binding|vectorized|Ramp|alloc_local|alloc_var|cast|Cast|Broadcast|extract_lane|Select|exp|sqrt|max|min|if_then_else)\b/.test(
             src,
           ));
+      if (!simt)
+        walk(body(n), (c) => {
+          if (c.name === "ConditionalExpression") extended = true;
+          if (c.name !== "CallExpression") return;
+          const op = text(c.firstChild!);
+          if (op.startsWith("T.vmi.")) isVmi = true;
+          if (
+            isVmi ||
+            k.macros.has(op) ||
+            /^T\.simd\.(vld2|vst2|vgather[2b]|vscatter|pst|pld|vsstb|make_ubuf_ptr)$/.test(op)
+          )
+            extended = true;
+        });
       const trace = () =>
         vectorTrace(
           file,
@@ -359,6 +478,7 @@ export async function analyzePython(
             return slice(t, String(slot), true);
           },
           isVmi ? "VMI" : simt || parallel ? "Parallel" : "SIMD",
+          k.macros,
         );
       let program: VectorProgram | undefined, programNote: string | undefined;
       let units = 0;
@@ -379,18 +499,19 @@ export async function analyzePython(
               scanVector(body(c), factor * product(pos.map((x) => num(x, e))));
               return false;
             }
-            const { start, end, id } = loop(c, e);
+            const { start, end, step, id } = loop(c, e);
             if (end <= start) return false;
             if (/\bif\b/.test(text(c)) && new RegExp("\\bif[^:\\n]*\\b" + id + "\\b").test(text(c))) {
-              if (end - start > 128) fail(c, "Vector predicate expansion exceeds 128 iterations.");
+              if (Math.ceil((end - start) / step) > 128)
+                fail(c, "Vector predicate expansion exceeds 128 iterations.");
               const prev = e.get(id);
-              for (let j = start; j < end; j++) {
+              for (let j = start; j < end; j += step) {
                 e.set(id, j);
                 scanVector(body(c), factor);
               }
               if (prev === undefined) e.delete(id);
               else e.set(id, prev);
-            } else scanVector(body(c), factor * (end - start));
+            } else scanVector(body(c), factor * Math.ceil((end - start) / step));
             return false;
           }
           if (simt) {
@@ -421,7 +542,8 @@ export async function analyzePython(
               !/^T\.(Serial|serial|Unroll|unroll|Cast|cast|reinterpret|bfloat16|float16|float32|u?int(?:8|16|32|64))$/.test(
                 op,
               ) &&
-              op !== "range"
+              op !== "range" &&
+              op !== "T.infinity"
             )
               fail(c, "Unsupported call inside SIMD scope: " + op);
             return;
@@ -468,7 +590,7 @@ export async function analyzePython(
         }
       }
       let programId: number | undefined;
-      if (detail && program?.code.length) {
+      if (detail && program?.code.length && program.code.length <= 2048) {
         const key = JSON.stringify(program);
         programId = programIndex.get(key);
         if (programId === undefined && retained + program.code.length <= 16384) {
@@ -506,21 +628,33 @@ export async function analyzePython(
         vectorWork: [units],
       });
     }
+    function invoke(n: Node, e: Env, depth: number, macro: Node): Value | undefined {
+      const { op, pos, kw } = args(n);
+      const formal = params(macro);
+      if (
+        depth >= 16 ||
+        pos.length + kw.size > formal.length ||
+        [...kw.keys()].some((key) => !formal.slice(pos.length).some((p) => text(p[0]) === key))
+      )
+        fail(n, "Check macro arguments or recursion for " + op);
+      const inner = new Map(outer);
+      for (const [i, p] of formal.entries()) {
+        const id = text(p[0]);
+        const param = pos[i] ?? kw.get(id),
+          eq = p.findIndex((part) => part.name === "AssignOp");
+        if (param) inner.set(id, value(param, e));
+        else if (eq !== -1 && p[eq + 1]) inner.set(id, value(p[eq + 1], outer));
+        else fail(n, "Missing " + id);
+      }
+      return visit(body(macro), inner, depth + 1);
+    }
     function effect(n: Node, e: Env, depth: number) {
       if (n.name !== "CallExpression") return fail(n, "Expected a TileLang call.");
       const { op, pos, kw } = args(n);
       const arg = (i: number) => pos[i] ?? fail(n, "Missing argument for " + op);
       const macro = k.macros.get(op);
       if (macro) {
-        const formal = params(macro);
-        if (depth >= 16 || pos.length + kw.size !== formal.length)
-          fail(n, "Check macro arguments or recursion for " + op);
-        const inner = new Map(outer);
-        for (const [i, p] of formal.entries()) {
-          const id = text(p[0]);
-          inner.set(id, value(pos[i] ?? kw.get(id) ?? fail(n, "Missing " + id), e));
-        }
-        visit(body(macro), inner, depth + 1);
+        invoke(n, e, depth, macro);
       } else if (op === "T.ascend_set_flag" || op === "T.ascend_wait_flag") {
         const channel = String(value(arg(0), e)),
           key = channel + ":" + num(arg(1), e);
@@ -537,18 +671,35 @@ export async function analyzePython(
         }
       } else if (op === "T.set_hf32_mode") {
         const mode = value(arg(0), e);
+        if (mode === null) return;
         if (mode !== "nearest_even" && mode !== "nearest_zero") return fail(n, "Unsupported HF32 mode.");
         if (hf32 && hf32 !== mode) fail(n, "Varying HF32 modes are unsupported.");
         hf32 = mode;
       } else if (op === "T.annotate_buffer_versions") {
         annotate(arg(0), e);
+      } else if (op === "T.annotate_layout") {
+        const entries = arg(0);
+        if (entries.name !== "DictionaryExpression" || pos.length !== 1 || kw.size)
+          fail(n, "Expected a buffer layout dictionary.");
+        for (const node of children(entries)) {
+          if (node.name === "VariableName") tensor(node, e);
+          else if (node.name === "CallExpression") {
+            const layout = args(node);
+            if (!/^make_ascend_(?:compact_nz|major_k|major_mn|nz)_layout$/.test(layout.op))
+              fail(node, "Unsupported storage layout.");
+          } else if (!["{", "}", ":", ","].includes(node.name)) fail(node, "Unsupported layout entry.");
+        }
+      } else if (op === "T.annotate_manual_multi_buffer") {
+        if (tensor(arg(0), e).space === "GM" || pos.length !== 1 || kw.size)
+          fail(n, "Expected a local multi-buffer allocation.");
       } else if (op === "T.assume") {
         if (!num(arg(0), e)) fail(n, "Shape or control data violates " + text(arg(0)));
-      } else if (op === "T.fill") {
+      } else if (op === "T.fill" || op === "T.clear") {
         const t = tensor(arg(0), e);
-        if (t.space !== "UB" || kw.size || pos.length !== 2 || partitioned.has(t.id))
+        if (t.space !== "UB" || kw.size || pos.length !== (op === "T.clear" ? 1 : 2) || partitioned.has(t.id))
           fail(n, "Expected a complete UB fill.");
-        if (typeof value(arg(1), e) !== "number") fail(n, "Expected a constant fill value.");
+        if (op === "T.fill" && typeof value(arg(1), e) !== "number")
+          fail(n, "Expected a constant fill value.");
         const lanes = product(t.shape);
         push(n, {
           kind: "simd",
@@ -605,6 +756,9 @@ export async function analyzePython(
           const x = kw.get(id) ?? pos[i];
           return x ? !!num(x, e) : false;
         };
+        for (const operand of [a, b, c])
+          if (operand.extent.length === 3 && operand.extent[0] === 1)
+            operand.extent = operand.extent.slice(1);
         const dims = (d: number[], transpose: boolean) => (transpose ? [...d].reverse() : d);
         const [m, r] = dims(a.extent, flag("transpose_A", 3)),
           [r2, cols] = dims(b.extent, flag("transpose_B", 4));
@@ -623,14 +777,41 @@ export async function analyzePython(
       } else fail(n, "Unsupported operation " + op);
     }
 
-    function visit(scope: Node, e: Env, depth: number) {
+    function visit(scope: Node, e: Env, depth: number): Value | undefined {
       for (const n of children(scope)) {
         tick(n);
         switch (n.name) {
           case ":":
           case "PassStatement":
             break;
+          case "ReturnStatement":
+            if (!depth || scope.parent?.name !== "FunctionDefinition" || children(n).length !== 2)
+              fail(n, "Expected a single value returned directly by a macro.");
+            return value(children(n)[1], e);
           case "AssignStatement":
+            {
+              const { left, right } = assignment(n);
+              if (left.length === 1 && left[0].getChild("Subscript") && right.length === 1) {
+                const dst = region(left[0], e);
+                if (
+                  dst.t.space !== "UB" ||
+                  product(dst.extent) !== 1 ||
+                  typeof value(right[0], e) !== "number"
+                )
+                  fail(n, "Expected a scalar store into a local buffer.");
+                push(n, {
+                  kind: "simd",
+                  role: "Vector",
+                  pipe: "VECTOR",
+                  title: "Set " + dst.t.name,
+                  reads: initialized.has(dst.t.id) ? [dst.t.id] : [],
+                  writes: [dst.t.id],
+                  ops: ["set"],
+                  vectorWork: [1],
+                });
+                break;
+              }
+            }
             assign(n, e);
             {
               const { left, right } = assignment(n);
@@ -667,19 +848,33 @@ export async function analyzePython(
             }
             break;
           }
+          case "WhileStatement": {
+            const parts = children(n);
+            if (parts.length !== 3) fail(n, "Unsupported while/else.");
+            for (let i = 0; num(parts[1], e); i++) {
+              if (i >= 4096) fail(n, "While loop exceeded 4,096 iterations.");
+              path.push("while=" + i);
+              visit(parts[2], e, depth);
+              path.pop();
+            }
+            break;
+          }
           case "ForStatement": {
-            const { start, end, id, pipelined, offset } = loop(n, e);
+            const work = expr.persistent(n, e);
+            const { start, end, step, id, pipelined, offset } = work ?? loop(n, e);
             if (pipelined && pipeline) fail(n, "Nested pipelines are unsupported.");
             if (pipelined) pipelines.add(n.from);
             const loopId = ++scopeId;
-            if (end - start > 4096 || n.getChildren("Body").length !== 1)
+            if (Math.ceil((end - start) / step) > 4096 || n.getChildren("Body").length !== 1)
               fail(n, "Expected at most 4,096 iterations and no for/else.");
-            for (let i = start; i < end; i++) {
+            for (let i = start; i < end; i += step) {
+              if (work && !work.bind(i)) continue;
               if (pipelined) {
-                pipeline = { scope: loopId, iteration: i - start, stage: 0, offset, explicit: false };
-                for (const [key, slots] of rotating) e.set(key, slots[(i - start) % slots.length]);
+                const iteration = (i - start) / step;
+                pipeline = { scope: loopId, iteration, stage: 0, offset, explicit: false };
+                for (const [key, slots] of rotating) e.set(key, slots[iteration % slots.length]);
               }
-              e.set(id, i);
+              if (!work) e.set(id, i);
               path.push(id + "=" + i);
               visit(body(n), e, depth);
               path.pop();
@@ -691,7 +886,23 @@ export async function analyzePython(
             const call = n.getChild("CallExpression") ?? fail(n, "Expected a TileLang scope.");
             const { op, pos, kw } = args(call);
             const contexts = n.getChildren("CallExpression");
-            if (op === "T.Stage") {
+            if (op === "T.Task" && !pos.length && !kw.size && contexts.length === 1) {
+              visit(body(n), e, depth);
+              break;
+            }
+            if (e.get(op) === emptyScope || op === "nullcontext") {
+              if (contexts.length === 1) visit(body(n), e, depth);
+              else {
+                const vf = args(contexts[1]).op;
+                if (contexts.length !== 2 || !["T.SimdVF", "T.SimtVF"].includes(vf))
+                  fail(n, "Unsupported combined scopes.");
+                vector(n, e, vf === "T.SimtVF");
+              }
+              break;
+            }
+            if (op === "T.Cube" || op === "T.Vector")
+              fail(call, "Unsupported split engine scope. Cross-core ordering requires a structural view.");
+            if (op === "T.Stage" || e.get(op) === stageScope) {
               if (!pipeline || pipeline.explicit || pos.length !== 1 || kw.size)
                 return fail(call, "Use a single stage inside T.Pipelined.");
               const stage = num(pos[0], e);
@@ -737,6 +948,19 @@ export async function analyzePython(
         }
       }
     }
+    let calls = 0;
+    expr.hooks.macro = (call, e, op) => {
+      const macro = k.macros.get(op);
+      if (!macro) return;
+      if (calls >= 12) fail(call, "Recursive scalar macro call.");
+      calls++;
+      try {
+        const result = invoke(call, e, calls, macro);
+        return result === undefined ? fail(call, "Expected a macro return value.") : result;
+      } finally {
+        calls--;
+      }
+    };
     visit(body(k.entry), new Map(outer), 0);
     return steps;
   }
@@ -762,6 +986,8 @@ export async function analyzePython(
       requireSame(active.every((t) => same(t.writes, active[0].writes)));
       s.vectors = group.flatMap((t, j) => (t.writes.length ? [j] : []));
       s.vectorWork = group.map((t) => (t.writes.length ? t.vectorWork![0] : 0));
+      if (group.some((t) => t.direct))
+        s.direct = [0, 1].map((j) => group.reduce((sum, t) => sum + (t.direct?.[j] ?? 0), 0));
       s.ops = unique(active.flatMap((t) => t.ops!));
       if (active.every((t) => t.programs)) s.programs = active.flatMap((t) => t.programs!);
       else {
@@ -841,7 +1067,17 @@ export async function analyzePython(
       ...(hf32 ? { hf32 } : {}),
       versioned: versions.size,
       parameters,
-      ...(signature.length ? { signature: await digest(JSON.stringify(signature)) } : {}),
+      ...(signature.size
+        ? {
+            signature: await digest(
+              JSON.stringify(
+                params(k.entry)
+                  .map((p) => signature.get(text(p[0])))
+                  .filter(Boolean),
+              ),
+            ),
+          }
+        : {}),
     },
     block,
     blocks,

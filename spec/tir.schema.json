@@ -279,6 +279,7 @@
           },
           "programs":{"type":"array","minItems":1,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":1023}},
           "programNote":{"type":"string","maxLength":256},
+          "direct":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":9007199254740991}},
           "vectorWork": {
             "type": "array",
             "minItems": 1,

@@ -33,6 +33,7 @@ export interface Action {
   mmad?: number[];
   ops?: string[];
   vectorWork?: number[];
+  direct?: number[];
   programs?: number[];
   programNote?: string;
   flags?: number[];
@@ -113,6 +114,15 @@ function validate(s: Action, b: Map<string, Allocation>, sids: number) {
     );
   }
   const space = (id: string) => b.get(id)?.space;
+  if (s.direct)
+    requireTir(
+      s.kind === "simd" &&
+        s.vectorWork &&
+        !s.programs &&
+        s.direct.some(Boolean) &&
+        [s.reads, s.writes].every((ids, i) => ids.some((id) => space(id) === "GM") === !!s.direct![i]),
+      "Invalid direct Vector traffic",
+    );
   const [src, other, acc] = s.reads,
     [dst] = s.writes;
   if (s.kind === "copy") {
@@ -157,7 +167,7 @@ function validate(s: Action, b: Map<string, Allocation>, sids: number) {
           s.pipe === "VECTOR" &&
           s.ops &&
           s.vectors?.every((v) => v < sids) &&
-          [...s.reads, ...s.writes].every((id) => space(id) === "UB"),
+          [...s.reads, ...s.writes].every((id) => space(id) === "UB" || (s.direct && space(id) === "GM")),
         "Invalid SIMD scope",
       );
   }
@@ -211,7 +221,7 @@ export function analyzeTir(raw: unknown) {
             f.steps.every((s) => s.kind !== "simd" || s.vectorWork))) &&
         (f.source.mode === "MixedKernel" || f.sids === 1) &&
         f.steps.every((s) => s.line !== undefined) &&
-        f.buffers.some((b) => b.space !== "GM"),
+        (f.buffers.some((b) => b.space !== "GM") || f.steps.some((s) => s.direct)),
       "Invalid source evidence",
     );
   } else
@@ -244,6 +254,10 @@ export function analyzeTir(raw: unknown) {
     overlap = 0;
   for (const [i, s] of f.steps.entries()) {
     validate(s, buffers, f.sids);
+    if (s.direct) {
+      read += s.direct[0];
+      write += s.direct[1];
+    }
     if (s.programs)
       requireTir(
         s.kind === "simd" &&
@@ -281,6 +295,7 @@ export function analyzeTir(raw: unknown) {
         if (stores.has(id)) edge(stores.get(id)!, "GM data");
         if (!gmReaders.has(id)) gmReaders.set(id, []);
         gmReaders.get(id)!.push(i);
+        if (s.direct) continue;
         read += s.bytes!;
         overlap += s.overlap ?? 0;
         if (!loads.has(id)) loads.set(id, new Map());
@@ -307,10 +322,10 @@ export function analyzeTir(raw: unknown) {
     for (const id of s.writes) {
       if (buffers.get(id)!.space === "GM") {
         if (stores.has(id)) edge(stores.get(id)!, "GM reuse");
-        for (const reader of gmReaders.get(id) ?? []) edge(reader, "GM reuse");
+        for (const reader of gmReaders.get(id) ?? []) if (reader !== i) edge(reader, "GM reuse");
         gmReaders.delete(id);
         stores.set(id, i);
-        write += s.bytes!;
+        if (!s.direct) write += s.bytes!;
         loads.delete(id);
         continue;
       }

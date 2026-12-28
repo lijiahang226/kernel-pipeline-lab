@@ -13,7 +13,8 @@ export function criticalPath({ plan, tasks }: Pick<Estimate, "plan" | "tasks">, 
     incoming[i].set(prev, [...new Set([...(incoming[i].get(prev) ?? []), ...kinds])]);
   }
   const lanes = new Map<number, number>();
-  for (const [i, [lane, , , , ...deps]] of tasks.entries()) {
+  for (const [i, [lane, kind, , , ...deps]] of tasks.entries()) {
+    if (kind === resource.direct) deps.splice(0, 2);
     for (const prev of deps) link(i, prev, [...(model?.causes[i].get(prev) ?? ["Dependency"])]);
     link(i, lanes.get(lane), ["Engine"]);
     lanes.set(lane, i);
@@ -22,7 +23,7 @@ export function criticalPath({ plan, tasks }: Pick<Estimate, "plan" | "tasks">, 
   const order = spans.map((_, i) => i).sort((a, b) => spans[a][0] - spans[b][0] || a - b);
   let gm: number | undefined;
   for (const i of order)
-    if (tasks[i][1] === resource.gm) {
+    if (tasks[i][1] === resource.gm || tasks[i][1] === resource.direct) {
       link(i, gm, ["GM queue"]);
       gm = i;
     }
@@ -162,16 +163,14 @@ export function diagnosticBrief(entries: Analyzed[]) {
           criticalOps: path.all.size,
           engineNs: Object.fromEntries(engines.map((name, i) => [name, path.pieces[i]])),
           steps: path.links.length,
-          firstSteps: path.links
-            .slice(0, 32)
-            .map(({ op, reasons, ties }) => ({
-              op: op + 1,
-              line: m.f.steps[op].line,
-              stage: m.f.steps[op].stage,
-              wave: m.f.steps[op].wave,
-              reasons,
-              ties,
-            })),
+          firstSteps: path.links.slice(0, 32).map(({ op, reasons, ties }) => ({
+            op: op + 1,
+            line: m.f.steps[op].line,
+            stage: m.f.steps[op].stage,
+            wave: m.f.steps[op].wave,
+            reasons,
+            ties,
+          })),
         },
         ub: {
           allocated: peak.allocated,

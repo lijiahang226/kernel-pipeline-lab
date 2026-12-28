@@ -1,6 +1,7 @@
 import { build } from "esbuild";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { isIPv4 } from "node:net";
 import { resolve, relative, join, isAbsolute } from "node:path";
 import { inspectPython } from "./collector/python.ts";
 import { analyzeGrid } from "./collector/source.ts";
@@ -92,6 +93,14 @@ const online = html
   );
 function checkPublicFiles(files) {
   for (const [file, text] of Object.entries(files)) {
+    const addresses = text.match(/(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])/g) ?? [];
+    if (
+      addresses.some((ip) => isIPv4(ip) && !ip.startsWith("127.")) ||
+      /\b(?:npu-smi|hccn_tool|npu[_-]?(?:uuid|serial)|device_serial_number)\b|\b(?:profiler_info_\d+|PROF_\d{5,})|\/dev\/davinci\d*|\b[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]\b/i.test(
+        text,
+      )
+    )
+      throw Error("Check for machine addresses, device identifiers or profiling data in " + file);
     if (
       /github\.com\/[\w.-]+\/[\w.-]+\/(?:pull\/\d+|(?:commit|blob)\/[a-f\d]{40})|#kpl=\d+\.[\w-]{15,}|file:\/\/\/|[a-z]:[\\/]+(?:users|projects)[\\/]|\/(?:home|root)\/|sourceMappingURL=|<script\b[^>]*\bsrc\s*=/i.test(
         text,

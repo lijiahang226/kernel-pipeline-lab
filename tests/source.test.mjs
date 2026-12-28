@@ -51,6 +51,59 @@ function run(raw = mixed, overrides = {}, block = 0, index = 0) {
   });
 }
 
+test("Python · a SIMD namespace and a nested store macro preserve UB aliasing and register data flow", async () => {
+  const raw = `from tilelang.ascend.language import simd as V
+def make():
+    @T.macro
+    def push(dst, item):
+        V.vsts(dst[0], item)
+    @T.prim_func
+    def shade(X: T.Tensor((64,), "float32"), Y: T.Tensor((64,), "float32")):
+        with T.Kernel(1):
+            a = T.alloc_shared((64,), "float32")
+            b = T.alloc_shared((64,), "float32")
+            T.copy(X, a)
+            T.clear(b)
+            pixels = T.view(b, (256,), dtype=T.float8_e4m3fn)
+            with T.SimdVF():
+                x = V.vld(a[0])
+                y = x if a.shape[0] in (32,64) else V.vneg(x)
+                push(b, y)
+            T.copy(b, Y)
+    return shade`;
+  assert.deepEqual(inspectPython(raw).kernels[0].fields, []);
+  const f = await run(raw);
+  assert.equal(f.buffers.length, 4);
+  assert.equal(f.steps.length, 4);
+  assert.equal(f.source.programs[0].code.length, 2);
+  assert.equal(analyzeTir(f).read, 256);
+  await assert.rejects(run(raw.replace("(256,)", "(255,)")), /Invalid view or size/);
+});
+
+test("Python · persistent workers skip padding and stepped serial loops retain each visited region", async () => {
+  const raw = `@T.prim_func
+def tiles(X: T.Tensor((2,5,16),"float16"), Y: T.Tensor((2,5,16),"float16")):
+    with T.Kernel(2) as worker:
+        buf = T.alloc_shared((16,), "float16")
+        for i, j in T.Persistent([2,5],2,worker,group_size=2):
+            T.copy(X[i,j,:],buf)
+            T.copy(buf,Y[i,j,:])`;
+  const first = await run(raw),
+    second = await run(raw, {}, 1);
+  const reads = (f) => f.steps.filter((_, i) => i % 2 === 0).map((s) => s.region);
+  assert.equal(first.steps.length, 12);
+  assert.equal(second.steps.length, 8);
+  assert.equal(new Set([...reads(first), ...reads(second)]).size, 10);
+  const serial = raw.replace(
+    "for i, j in T.Persistent([2,5],2,worker,group_size=2):",
+    "i = worker\n        for j in T.serial(0,5,2):",
+  );
+  const a = reads(await run(serial)),
+    b = reads(await run(serial, {}, 1));
+  assert.deepEqual(reads(first), [a[0], b[0], a[1], b[1], a[2], b[2]]);
+  await assert.rejects(run(serial.replace("0,5,2", "0,5,0")), /positive loop step/);
+});
+
 test("Python · discover nested kernels, macros, dynamic shape, imported symbols and control tensors", async () => {
   const {
     kernels: [k],

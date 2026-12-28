@@ -1,6 +1,7 @@
 import { chips } from "../collector/source.ts";
 import { chipLabel, hasSpecs, profile } from "../collector/source-settings.ts";
-import { rowInputs, type Batch, type ShapeSheet } from "../collector/shapes.ts";
+import { InputIssue, rowInputs, type Batch, type ShapeSheet } from "../collector/shapes.ts";
+import { SourceIssue } from "../collector/python.ts";
 import { shapeEditor } from "./shape-editor.ts";
 import type { BoundField } from "../collector/source-pair.ts";
 import { analyzeDraft, type SourceDraft, type InputSource } from "./source-session.ts";
@@ -8,6 +9,8 @@ import type { Tir } from "./tir.ts";
 import { node, box, btn } from "./widgets.ts";
 
 import { inputPanel } from "./input-panel.ts";
+import { hasEngineScopes } from "../collector/structure.ts";
+import { showStructure } from "./structure-pane.ts";
 function fieldLabel(name: string, c: HTMLInputElement | HTMLSelectElement) {
   const label = node("label", "", name);
   c.setAttribute("aria-label", name);
@@ -63,7 +66,8 @@ export function sourceForm(
   block.required = true;
   block.min = "0";
   const form = node("form", "source-form"),
-    err = node("p", "source-error");
+    err = node("div", "source-error");
+  const structural = box("structure-choice");
   err.setAttribute("role", "alert");
   const action = other ? "Compare pipelines" : "Generate views";
   const run = node("button", "primary", action);
@@ -78,7 +82,14 @@ export function sourceForm(
       ? "Both versions use the same shape, chip and block. Check examples against your workload."
       : "Timing is estimated from source and chip settings.",
   );
-  const panel = inputPanel(() => chips[chip.selectedIndex], editor);
+  const panel = inputPanel(
+    () => chips[chip.selectedIndex],
+    (value) => {
+      chip.value = value;
+      showPreset();
+    },
+    editor,
+  );
   const { edits, defaults } = panel;
   const header = box("source-pair");
   const sideName = (left: boolean) => (left !== swap ? "Before" : "After");
@@ -153,7 +164,7 @@ export function sourceForm(
       () => {
         swap = !swap;
         sides();
-        err.textContent = "";
+        clearIssue();
       },
       "border",
     );
@@ -170,6 +181,7 @@ export function sourceForm(
     ...(other
       ? []
       : [node("p", "hint", "Drop a second .py here to compare with this file as " + sideName(true) + ".")]),
+    structural,
     box("source-target", fieldLabel("Target chip", chip), fieldLabel("Logical block", block)),
     preview,
     editor?.root ?? node("h3", "", "Shape & constants"),
@@ -178,14 +190,44 @@ export function sourceForm(
     err,
     box(
       "actions",
-      btn("Reset inputs", () => render(false), "border"),
+      btn("Reset inputs", () => render(false, false), "border"),
       run,
     ),
   );
   root.append(form);
   let bound: BoundField[] = [];
-  function render(saved: boolean) {
+  function render(saved: boolean, restore = true) {
     err.textContent = "";
+    structural.replaceChildren();
+    const split =
+      hasEngineScopes(file, current()) ||
+      !!(other && hasEngineScopes(other.file, other.file.kernels[second.selectedIndex]));
+    form.classList.toggle("split-source", split);
+    if (split) {
+      structural.append(
+        node(
+          "p",
+          "hint",
+          "This kernel schedules Cube and Vector separately. Inspect both scopes in source order without filling in a shape. Timing and numeric comparisons require a resolved schedule.",
+        ),
+      );
+      const actions = box(
+        "actions",
+        btn(other ? "Inspect A" : "Inspect structure", () => showStructure(form, file, current()), "primary"),
+      );
+      if (other)
+        actions.append(
+          btn(
+            "Inspect B",
+            () => showStructure(form, other.file, other.file.kernels[second.selectedIndex]),
+            "border",
+          ),
+        );
+      structural.append(actions);
+      sides();
+      run.disabled = true;
+      return;
+    }
     run.disabled = false;
     if (!saved) block.value = "0";
     try {
@@ -193,6 +235,7 @@ export function sourceForm(
         { ...draft, index: pick.selectedIndex },
         other && { ...other, index: second.selectedIndex },
         saved ? draft : undefined,
+        restore,
       );
     } catch (e) {
       bound = [];
@@ -213,16 +256,85 @@ export function sourceForm(
     panel.refresh();
   };
   render(true);
+  function clearIssue() {
+    err.replaceChildren();
+    for (const input of form.querySelectorAll("input[data-related],input[aria-invalid=true]")) {
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("data-related");
+    }
+  }
+  form.oninput = () => {
+    if (!run.disabled) clearIssue();
+  };
+  function showIssue(error: Error) {
+    let cause = error;
+    while (cause.cause instanceof Error) cause = cause.cause;
+    err.replaceChildren(error.message);
+    function link(key: string, invalid: boolean, go = false) {
+      const cell = editor?.firstCell(key);
+      const input = cell?.value.trim() ? cell : panel.field(key);
+      if (!input) return;
+      input.setAttribute(invalid ? "aria-invalid" : "data-related", "true");
+      const details = input.closest("details");
+      if (details && invalid) details.open = true;
+      const value = input.value.trim();
+      const label = (input === cell ? "Row 1 · " : "") + key;
+      const target = btn(
+        go
+          ? "Go to " + label
+          : label + " = " + (value.length > 22 ? value.slice(0, 22) + "…" : value || "empty"),
+        () => {
+          if (details) details.open = true;
+          input.focus({ preventScroll: true });
+          input.select();
+          input.scrollIntoView({ block: "center", inline: "nearest" });
+        },
+      );
+      if (invalid) target.dataset.invalid = "true";
+      err.append(target);
+    }
+    if (cause instanceof InputIssue) link(cause.field, true, true);
+    if (cause instanceof SourceIssue) {
+      const {
+        snippet: [before, token, after],
+        references,
+        invalid,
+      } = cause;
+      const code = node("code");
+      code.append(before, node("mark", "", token), after);
+      err.append(code);
+      if (cause.message.includes("· Unsupported") && !invalid)
+        err.append(
+          node(
+            "span",
+            "",
+            "The analyzer does not support the highlighted code. Related inputs are shown for context.",
+          ),
+        );
+      const field = invalid && bound.find((f) => invalid === f.left || invalid === f.right);
+      if (field) {
+        err.append(node("span", "", "Check this input"));
+        link(field.name, true);
+      } else {
+        const related = bound.filter(
+          (f) => (f.left && references.has(f.left)) || (f.right && references.has(f.right)),
+        );
+        if (related.length) err.append(node("span", "", "Related inputs"));
+        for (const f of related) link(f.name, false);
+      }
+    }
+    err.scrollIntoView({ block: "nearest" });
+  }
   form.onsubmit = async (event) => {
     event.preventDefault();
-    if (run.disabled) return;
+    if (run.disabled || form.classList.contains("split-source")) return;
     const buttons = Array.from(form.querySelectorAll("input,select,textarea,button")).filter(
       (c) => !c.hasAttribute("disabled"),
     );
     const original = run.textContent;
     for (const control of buttons) control.setAttribute("disabled", "");
     run.textContent = "Estimating…";
-    err.textContent = "";
+    clearIssue();
     try {
       const alive = () => form.isConnected && !!form.closest("dialog")?.open;
       const next: SourceDraft = {
@@ -240,9 +352,7 @@ export function sourceForm(
       });
       if (alive()) install(result.after, next, result.before, result.batch);
     } catch (e) {
-      if (!editor?.root.querySelector(".shape-sheet:not([hidden])")) panel.reveal();
-      err.textContent = (e as Error).message;
-      err.scrollIntoView({ block: "nearest" });
+      showIssue(e as Error);
     } finally {
       for (const control of buttons) control.removeAttribute("disabled");
       run.textContent = original;

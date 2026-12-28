@@ -274,6 +274,17 @@ export class MixedPanel {
       ? document.activeElement?.getAttribute("aria-label")
       : null;
     this.root.replaceChildren(box("flow-top", tabs, controls));
+    const uncertainty = f.steps.find((t) => t.kind === "copy" && t.programNote);
+    if (uncertainty)
+      this.root.append(node("p", "flow-note", "L" + uncertainty.line + " · " + uncertainty.programNote));
+    if (f.steps.some((t) => t.title.startsWith("SIMT bound ")))
+      this.root.append(
+        node(
+          "p",
+          "flow-note",
+          "Data-dependent SIMT branches are combined. Work and traffic are upper estimates.",
+        ),
+      );
     if (!logical) {
       if (s.mode === "Activity") this.activity();
       else this.sites();
@@ -365,7 +376,10 @@ export class MixedPanel {
     if (t.stage !== undefined)
       detail.append(rule("Pipeline", "Stage " + t.stage + " · Wave " + t.wave + " (logical)"));
     if (t.ops) detail.append(rule("Vector " + t.vectors!.join(" + "), t.ops.join(" · ")));
-    if (t.programNote) detail.append(rule("Instruction detail", t.programNote));
+    if (t.programNote)
+      detail.append(rule(t.kind === "copy" ? "Coverage" : "Instruction detail", t.programNote));
+    if (t.direct)
+      detail.append(rule("Direct GM", bytes(t.direct[0]) + " read · " + bytes(t.direct[1]) + " written"));
     if (t.dims) detail.append(rule("M × N × K", t.dims.join(" × ")));
     if (t.mmad)
       detail.append(
@@ -485,7 +499,7 @@ export class MixedPanel {
       box(
         "flow-stats",
         stat("GM reads", bytes(m.read), "Requested by this block"),
-        stat("GM writes", bytes(m.write), "FIXP and MTE3"),
+        stat("GM writes", bytes(m.write), "Requested by this block"),
         stat("Shared reads", bytes(m.overlap), "Intersection of Vector slices"),
         stat("Handoffs", String(hand.length), toCube + " to Cube · " + (hand.length - toCube) + " to Vector"),
       ),
@@ -515,6 +529,28 @@ export class MixedPanel {
         ),
       );
     const links = panel("Value history");
+    if (!m.local.length) {
+      for (const b of m.f.buffers) {
+        const access = m.f.steps.flatMap((t, j) =>
+          t.reads.includes(b.id) || t.writes.includes(b.id) ? [j] : [],
+        );
+        if (!access.length) continue;
+        const lane = box("flow-track");
+        for (const j of access) {
+          const step = m.f.steps[j];
+          const bar = btn(
+            number(j),
+            () => this.select(j),
+            "flow-life " + (step.writes.includes(b.id) ? "write" : "read"),
+          );
+          bar.style.left = (m.issues[j] * 100) / m.slots + "%";
+          bar.style.width = 100 / m.slots + "%";
+          bar.title = b.name + " · " + step.title;
+          lane.append(bar);
+        }
+        chart.append(chartRow(b.name, b.space, lane, () => this.select(access[0])));
+      }
+    }
     let shown = 0;
     for (const b of m.local) {
       if (s.scope !== "All" && s.scope !== b.space) continue;
@@ -569,14 +605,17 @@ export class MixedPanel {
       if (values.some((v) => v.from === i || v.readers.includes(i))) row.classList.add("current");
       chart.append(row);
     }
-    if (!shown)
+    if (!m.local.length) links.append(node("p", "flow-muted", "No local allocation to reuse in this block."));
+    else if (!shown)
       links.append(node("p", "flow-muted", "Select a value to inspect its readers and next write."));
     this.root.append(
       peaks,
       node(
         "p",
         "flow-muted",
-        "Peak live / declared bytes   ·   Bar numbers identify writes. Ticks mark reads. Split cells indicate in-place updates.",
+        m.local.length
+          ? "Peak live / declared bytes   ·   Bar numbers identify writes. Ticks mark reads. Split cells indicate in-place updates."
+          : "Direct GM accesses only. The selected block declares no local buffers. Bars show access sites, not global allocation lifetimes.",
       ),
       m.slots > 36 ? viewport(chart) : box("flow-scroll", chart),
       box("flow-bottom", this.details(), links),

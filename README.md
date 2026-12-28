@@ -19,15 +19,19 @@ All bundled examples are original synthetic fixtures. The hand-authored [compile
 
 ## Public links and privacy
 
-Paste a public GitHub pull request or commit URL into the [online viewer](https://lijiahang226.github.io/kernel-pipeline-lab/). Select a changed Python file, verify the versions, and check the inferred inputs. **Share** makes a replay link on a hosted site. The link includes source references, shapes and model settings. Anyone with the link can read those settings.
+Paste a public GitHub pull request or commit URL into the [online viewer](https://lijiahang226.github.io/kernel-pipeline-lab/). Select a changed Python file, verify the versions, and check the inferred inputs. **Share** makes a replay link on a hosted site. Anyone with the link can read the source references, shapes, control values and chip selection. Edited timing and Roofline settings require explicit opt-in. Offline HTML retains custom settings.
+
+Use **Fill all blanks** to complete missing inputs. Check **Example** and **Trial** values before using the estimates. **More inputs** reveals constants and generated control arrays. **Save defaults** remembers the chip and changed scalars in this browser for the same files and kernel. **Forget** removes that preset. [Input guide](docs/OFFLINE.md#shape--constants)
 
 Local files stay in the browser. The viewer fetches public metadata and code from `api.github.com` without credentials. Inspect reports and agent briefs before sharing them. They can include identifiers, shape values, source locations and imported measurements.
+
+For separate `T.Cube()` and `T.Vector(...)` scopes, choose **Inspect structure**. Follow a buffer through both scopes, check first and last references, or select signal markers in **Pipeline**. This view includes alternative branches and reports opaque calls. It does not infer timing from cross-core flag order.
 
 ## What the numbers mean
 
 The viewer models selected source paths and reports incomplete coverage. Logical slots show order. Time estimates depend on editable peak rates, efficiencies and costs. They cannot establish actual speedup or prove that a wait can be removed. Device captures can be imported separately.
 
-Select **Target chip** to fill in Cube and Vector core counts, compute peaks and memory bandwidth. Ascend 950DT has three configurations (36, 32 or 28 Cube cores) and 950PR has two (32 or 28). The default stays at 950DT with 32 Cube and 64 Vector cores. **Performance → Roofline** uses per-group shares for single blocks and device peaks for full launches. The five configurations are listed in [Huawei’s Ascend 950 NPU Architecture White Paper, Table 3-1](https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13). Check the [model assumptions](docs/19-estimate.md) before comparing results across configurations.
+Select **Target chip** to fill in Cube and Vector core counts, compute peaks and memory bandwidth. Ascend 950DT has three configurations (36, 32 or 28 Cube cores) and 950PR has two (32 or 28). The default stays at 950DT with 32 Cube and 64 Vector cores. **Performance → Roofline** uses per-group shares for single blocks and device peaks for full launches. The [official Ascend processor page](https://www.hiascend.com/zh/hardware/processor) links to [Huawei’s Ascend 950 NPU Architecture White Paper, Table 3-1, pp. 13–14](https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13). Check the [model assumptions](docs/19-estimate.md) before comparing results across configurations.
 
 ## Build and test
 

@@ -31,6 +31,15 @@ def toy(X: T.Tensor((128,), "float32"), Y: T.Tensor((128,), "float32")):
         T.copy(b,Y)
 `;
 const mask = "m=T.vmi.create_mask(64,size=64)";
+test("Vector · an imported VMI namespace preserves the dialect and memory effects", async () => {
+  const code = body([mask, "x=T.vmi.vload(a[0],size=64)", "T.vmi.vstore(x,b[0],m)"]);
+  const { f, read, write } = await analyze(
+    "from tilelang.language import vmi as W\n" + code.replaceAll("T.vmi.", "W."),
+  );
+  assert.equal(f.source.programs[0].dialect, "VMI");
+  assert.equal(read, 256);
+  assert.equal(write, 256);
+});
 test("Vector · preserve nested def-use edges, loop slots and selected Agent evidence", async () => {
   const example = readFileSync(new URL("../examples/vector.py", import.meta.url), "utf8");
   const m = await analyze(example);

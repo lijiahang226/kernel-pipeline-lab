@@ -172,7 +172,7 @@ export function timePane(
       ),
     );
   block.append(rule("GM in gaps", roughTime(plan.transferInGaps) + " of " + roughTime(overall.gap)));
-  if (tasks[i][1] === resource.vector)
+  if (tasks[i][1] === resource.vector || tasks[i][1] === resource.direct)
     causes.append(rule("Lane work", tasks[i].slice(2, 2 + f.sids).join(" / ") + " units"));
   const chartNote = node(
     "p",

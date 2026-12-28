@@ -51,7 +51,7 @@ export function ratesFor(chip: string, override?: Partial<Rates>): Rates {
 }
 
 // Compact rows keep only scheduling costs. Resource tags distinguish local DMA from GM on the same pipe.
-export const resource = { gm: 0, local: 1, bridge: 2, cube: 3, vector: 4 };
+export const resource = { gm: 0, local: 1, bridge: 2, cube: 3, vector: 4, direct: 5 };
 export function costs(m: ReturnType<typeof analyzeTir>) {
   return m.f.steps.map((s, i) => {
     const lane = engines.indexOf(s.role + " · " + s.pipe);
@@ -73,6 +73,7 @@ export function costs(m: ReturnType<typeof analyzeTir>) {
       return [lane, resource.cube, work, 0, ...deps];
     }
     if (!s.vectorWork) throw Error("Reopen the Python source to count vector work.");
+    if (s.direct) return [lane, resource.direct, s.vectorWork[0], s.vectorWork[1] ?? 0, ...s.direct, ...deps];
     return [lane, resource.vector, s.vectorWork[0], s.vectorWork[1] ?? 0, ...deps];
   });
 }
@@ -87,14 +88,18 @@ export function validGrid(grid: GridPath[], blocks: number) {
     total += path.tasks.length;
     if (total > 4096) return false;
     for (const [i, [lane, r, a, b, ...deps]] of path.tasks.entries()) {
+      if (r === resource.direct) {
+        const bytes = deps.shift()! + deps.shift()!;
+        if (!Number.isSafeInteger(bytes) || bytes <= 0) return false;
+      }
       if (
         lane >= engines.length ||
-        r > 4 ||
+        r > resource.direct ||
         !(a + b) ||
         !Number.isSafeInteger(a + b) ||
         (r === resource.cube) !== (lane === 2) ||
-        (r === resource.vector) !== (lane === 5) ||
-        (r !== resource.vector && b > 0) ||
+        (r === resource.vector || r === resource.direct) !== (lane === 5) ||
+        (r !== resource.vector && r !== resource.direct && b > 0) ||
         deps.some((x) => x >= i)
       )
         return false;
@@ -135,20 +140,32 @@ export function schedule(tasks: number[][], r: Rates, mixed: boolean, trial?: { 
     work: number[][] = [];
   const lanes = engines.map(() => 0);
   const memory: Span[] = [];
+  const transfers: Span[] = [];
   let read = 0,
     write = 0;
   for (const [i, [lane, kind, a, b, ...deps]] of tasks.entries()) {
+    const direct = kind === resource.direct;
+    const load = direct ? deps.shift()! : 0,
+      store = direct ? deps.shift()! : 0;
+    read += load;
+    write += store;
     const blocker = deps.reduce((x, y) => (x < 0 || spans[y][1] > spans[x][1] ? y : x), -1);
     const ready = Math.max(lanes[lane], blocker < 0 ? 0 : spans[blocker][1]);
     const rate =
-      kind === resource.gm ? gm : kind === resource.cube ? cube : kind === resource.vector ? vector : r.local;
+      kind === resource.gm
+        ? gm
+        : kind === resource.cube
+          ? cube
+          : kind === resource.vector || direct
+            ? vector
+            : r.local;
     const cost = (n: number) => (n ? r.issue + n / rate + (kind === resource.bridge ? r.sync : 0) : 0);
     const scale = trial?.op === i ? trial.scale : 1;
     const times = [cost(a) * scale, cost(b) * scale];
     work.push(times);
-    const length = Math.max(...times);
+    const length = Math.max(...times, direct ? (r.issue + (load + store) / gm) * scale : 0);
     let start = ready;
-    if (kind === resource.gm) {
+    if (kind === resource.gm || direct) {
       // Reserve one fair bandwidth share per block. Fill holes before a later reservation.
       for (const [from, to] of memory) {
         if (start + length <= from) break;
@@ -156,8 +173,11 @@ export function schedule(tasks: number[][], r: Rates, mixed: boolean, trial?: { 
       }
       memory.push([start, start + length]);
       memory.sort((x, y) => x[0] - y[0]);
-      if (lane === 0 || lane === 4) read += a;
-      else write += a;
+      if (!direct) {
+        transfers.push([start, start + length]);
+        if (lane === 0 || lane === 4) read += a;
+        else write += a;
+      }
     }
     waiting.push(lanes[lane] ? ready - lanes[lane] : 0);
     blockers.push(blocker);
@@ -170,7 +190,7 @@ export function schedule(tasks: number[][], r: Rates, mixed: boolean, trial?: { 
       moves: Span[] = [];
     for (const [i, [lane, kind]] of tasks.entries()) {
       if ((j === 0) !== lane < 4) continue;
-      if (kind === resource.cube || kind === resource.vector) {
+      if (kind === resource.cube || kind === resource.vector || kind === resource.direct) {
         const time = work[i][Math.max(0, j - 1)];
         if (time) compute.push([spans[i][0], spans[i][0] + time]);
       }
@@ -180,9 +200,9 @@ export function schedule(tasks: number[][], r: Rates, mixed: boolean, trial?: { 
   });
   const overall = paired(
     spans.filter((_, i) => [2, 5].includes(tasks[i][0])),
-    memory,
+    transfers,
   );
-  const transferInGaps = duration(intersect(overall.gaps, union(memory)));
+  const transferInGaps = duration(intersect(overall.gaps, union(transfers)));
   const longest = waiting.reduce((p, w, i) => (w > waiting[p] ? i : p), 0);
   const stalled = union(
     spans.flatMap(([s], i) => (waiting[i] ? [[s - queue[i] - waiting[i], s - queue[i]] as Span] : [])),

@@ -14,7 +14,20 @@ export function bindFields(a: Field[], b: Field[]): BoundField[] {
     const g = b.find((t) => t.name === f.name) ?? (unique(a, f.name) && unique(b, f.name));
     if (g && g.kind !== f.kind)
       throw Error("Different input types for " + f.name + ". Choose compatible kernels.");
-    return { ...f, initial: f.initial ?? g?.initial, left: f.name, right: g?.name };
+    const field: BoundField = { ...f, initial: f.initial ?? g?.initial, left: f.name, right: g?.name };
+    if (g?.axis) field.axis = true;
+    if (g?.controlShape && !field.controlShape) field.controlShape = g.controlShape;
+    if (g?.stride && !field.stride) field.stride = g.stride;
+    if (
+      field.axis ||
+      (g?.stride &&
+        f.stride &&
+        (g.stride.width !== f.stride.width ||
+          g.stride.inner !== f.stride.inner ||
+          g.stride.factor !== f.stride.factor))
+    )
+      delete field.stride;
+    return field;
   });
   for (const g of b) if (!bound.some((x) => x.right === g.name)) bound.push({ ...g, right: g.name });
   return bound;
@@ -49,6 +62,7 @@ export async function analyzePair(
     } catch (e) {
       throw Error(
         ((key === "left") !== swap ? "Before" : "After") + " · " + side.name + " · " + (e as Error).message,
+        { cause: e },
       );
     }
   }

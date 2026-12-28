@@ -267,6 +267,11 @@ export function shapeEditor(
     get fresh() {
       return fresh;
     },
+    firstCell(key: string) {
+      if (!enabled) return;
+      const column = sheet.columns.indexOf(key);
+      if (column >= 0) return panel.querySelectorAll<HTMLInputElement>("tbody tr:first-child input")[column];
+    },
     start(rows: Record<string, string>[]) {
       if (!fresh || !rows.length) return;
       const columns = fields.map((f) => f.name).filter((k) => rows.some((r) => Object.hasOwn(r, k)));

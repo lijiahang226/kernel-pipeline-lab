@@ -13,7 +13,9 @@
 
 ## 参数与假设
 
-在 **Target chip** 选型号和核数档位，C 和 V 分别表示 Cube 和 Vector 核。下方立即显示整颗芯片的分引擎峰值和带宽。数字取自[华为《昇腾950 NPU架构白皮书》表 3-1](https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13)，带宽用十进制单位。模型分别计时两类引擎，使用各自峰值。
+直接访问 GM 的 SIMT 作用域按元素计算请求字节数。估算时间取向量计算和访存耗时的较大者，并为该时间段预留带宽。这样不会凭空增加独立的 DMA 搬运步骤。依赖输入数据、无法静态判断的并行分支按各分支合计，界面提示工作量和流量为上界估算。L1 面板读取范围超过已知写入范围时会提示检查填充，依赖保守地按整块记录。
+
+在 **Target chip** 选型号和核数档位，C 和 V 分别表示 Cube 和 Vector 核。下方立即显示整颗芯片的分引擎峰值和带宽。数字取自[华为《昇腾950 NPU架构白皮书》表 3-1，第 13–14 页](https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13)，带宽用十进制单位。模型分别计时两类引擎，使用各自峰值。
 
 | 预设 | Cube / Vector 核数 | Cube BF16/FP16 (TFLOP/s) | Vector FP32 (TFLOP/s) | 带宽 (GB/s) |
 | --- | ---: | ---: | ---: | ---: |
@@ -26,6 +28,8 @@
 默认沿用 950DT 的 32C / 64V。旧报告和分享数据中的 `Ascend 950DT` 仍表示这个档位。`Ascend 950PR` 默认表示其 32C / 64V 档。其余档位用括号里的 Cube 核数区分。选择芯片时请按目标机器核数核对。910B 和 910C 沿用同一组演示参数，无法据此判断它们的性能差距。
 
 单版、双版和批量对比共用相同的预设。手动修改 **Edit model** 后，可用 **Restore defaults** 恢复该档位。更换档位会重新加载模型参数。比如两个 32C 档的分引擎峰值相同，带宽不同。可用相同的 [Blend](../examples/blend.py) 输入观察 GM 搬运估算如何变化。
+
+**Share** 默认沿用所选芯片的预设。勾选 **Include custom timing and Roofline settings** 后才会写入自定义时延、带宽、算力和工作量。分享前请核对芯片档位、shape 和控制值。离线 HTML 始终保留当前设置。
 
 ### 仿真假设
 

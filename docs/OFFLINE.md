@@ -4,6 +4,8 @@ Offline viewer · Synthetic examples only
 
 Open `index.html` in a recent desktop browser. It works offline. Drop files onto the page or use **Open**. The viewer reads TileLang Python as text and never imports or runs a kernel. The bundled examples illustrate the source model. They have not been compiled or run on a device.
 
+For kernels with separate Cube and Vector scopes, **Inspect structure** shows source references and flags. Both sides of conditions are visible. Loop bodies appear once at each call site. This view cannot determine elapsed time or safe memory reuse across engines.
+
 ## Split Tone
 
 Open `split-tone.json` and select **Load Pixels**. In **Dataflow**, follow the two readers. In **Buffers**, check when the next row can overwrite the input. In **Pipeline**, inspect the order of the transfers and both computations. Open `split_tone.py` separately to inspect the source model. The paired `split_tone.asc` is a handwritten illustration of compiler output syntax for the CLI parser.
@@ -14,7 +16,13 @@ Choose an Ascend 950DT (36, 32 or 28 Cube cores) or 950PR (32 or 28) configurati
 
 ## Shape & constants
 
-Review the initial inputs and fill any **Required** fields. **Default** and **Call** show the source line. **Example** marks a trial value. **Chip** and **Derived** update with the target and shape. Expand **More inputs** to check constants and control arrays. Confirm example values before drawing conclusions about your workload.
+Start with the filled count. **Default** and **Call** show the source line. **Example** marks a trial value. **Chip** and **Derived** update with the target and shape. Expand **More inputs** to check constants and control arrays. A filled form can still contain assumptions. Check the generated strides against your layout and replace synthetic control arrays when the execution path matters.
+
+**Fill all blanks** completes every empty field and keeps your entries. It tries source values, constraints and shape calculations first. Check **Trial** values before analyzing a real workload. These can include generic numbers, text and zero-filled control arrays. Unknown sizes and arrays above 4,096 entries get a single zero placeholder. A placeholder may need replacing before analysis can run. Conflicting requirements across two files still appear as warnings.
+
+If analysis stops, check the highlighted expression. A red field points to a specific invalid value. Select its link to edit the value, even under **More inputs**. Amber fields are related inputs that may help explain the expression. An unsupported call highlights the operation itself. A kernel handle used by `T.match_buffer` requires no scalar input.
+
+**Save defaults** stores the target chip and changed scalar inputs in this browser for the same file contents and kernel selection. A pair has its own preset, in file order. Local files and GitHub imports have separate presets. The preset excludes source text, control arrays and batch rows. **Forget** removes it and keeps the current form open. Shared links use their own inputs. Browser settings can prevent storage, especially for local files.
 
 Choose a source call to apply its arguments while keeping edited fields. For a shape such as `rounds`, pick a number to change that dimension. For two files, **Use all 3** opens an editable batch of the suggested values. **Reset inputs** clears the batch and restores the initial settings for the selected kernel and chip.
 
@@ -39,6 +47,6 @@ The diagram models one issue per track per logical slot. Slots have no fixed dur
 
 The time model uses source dependencies, assumed chip rates and a resource schedule. It omits compiler transformations, cache effects and launch overhead. Stage offsets set logical wave order. They do not specify physical latency. Only statically bounded local copy regions are split. Other accesses can retain conservative dependencies. There is a limit of 512 operations per selected path and 64 shapes per batch. If a grid is incomplete, the viewer withholds grid estimates.
 
-Save an offline HTML report to preserve the selection and comparison. **Agent brief** exports a text summary. Review names, inputs and other metadata before sharing. Only open HTML from a trusted source. To inspect an untrusted report, import its data into a trusted local copy.
+Share links use the selected chip preset unless you opt in to include custom timing and Roofline settings. Recipients can still read all shapes and control values. Save an offline HTML report to preserve the selection, comparison and edited settings. **Agent brief** exports a text summary. Review names, inputs and other metadata before sharing. Only open HTML from a trusted source. To inspect an untrusted report, import its data into a trusted local copy.
 
 The manifest records the build version, component versions and file hashes. Third-party notices apply to their respective components. Kernel Pipeline Lab is distributed under Apache-2.0. See `LICENSE` and `THIRD_PARTY_NOTICES.txt`.

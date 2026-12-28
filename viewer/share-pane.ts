@@ -1,5 +1,5 @@
 import type { SourcePicker, SharedAnalysis } from "./source-session.ts";
-import { encodeShare, linkFor } from "./share.ts";
+import { encodeShare, linkFor, presetShare } from "./share.ts";
 import { node, box, btn } from "./widgets.ts";
 import { chipLabel } from "../collector/source-settings.ts";
 
@@ -47,12 +47,13 @@ export async function shareDialog(picker: SourcePicker) {
   dialog.showModal();
   if (!data) {
     hint.textContent =
-      "Send an offline HTML report to share this view. Live links require public GitHub sources for every version. Local files stay on this device.";
+      "Live links require public GitHub sources for every version. Local files stay on this device. Check the offline report before sending it. It includes analysis inputs and custom settings.";
     return;
   }
   try {
     root.prepend(description(data, picker.parameters()));
-    const code = await encodeShare(data);
+    const safe = presetShare(data);
+    const code = await encodeShare(safe);
     if (!actions.isConnected || !dialog.open) return;
     const url = linkFor(location.href, code);
     const loopback = /^(localhost|127(?:\.\d+){3}|\[::1\])$/i.test(location.hostname);
@@ -65,8 +66,7 @@ export async function shareDialog(picker: SourcePicker) {
       "hint",
       "The " +
         (url ? "link" : "code") +
-        " includes all shape rows, control values and chip settings." +
-        (data.state.rates ? " It also includes Roofline rates and any entered work counts." : "") +
+        " includes all shape rows, control values and the selected chip." +
         " Check them before sharing.",
     );
     const output = node("input", "share-url");
@@ -89,6 +89,37 @@ export async function shareDialog(picker: SourcePicker) {
       url ? "primary" : "border",
     );
     if (url) offline.className = "border";
+    if (safe !== data) {
+      const include = node("input");
+      include.type = "checkbox";
+      const choice = node("label", "share-custom");
+      choice.append(include, "Include custom timing and Roofline settings");
+      const detail = node("p", "hint");
+      const showPolicy = () => {
+        detail.textContent = include.checked
+          ? "This includes edited hardware rates and any entered work counts."
+          : "The recipient will use preset rates. Estimates may differ. Offline HTML still includes your settings.";
+      };
+      showPolicy();
+      include.onchange = async () => {
+        output.value = "";
+        note.textContent = "";
+        include.disabled = copy.disabled = true;
+        showPolicy();
+        try {
+          const updated = include.checked ? await encodeShare(data) : code;
+          output.value = linkFor(location.href, updated) ?? updated;
+        } catch (e) {
+          include.checked = false;
+          showPolicy();
+          note.textContent = (e as Error).message;
+          output.value = url ?? code;
+        } finally {
+          include.disabled = copy.disabled = false;
+        }
+      };
+      actions.before(choice, detail);
+    }
     actions.before(privacy, output, note);
     actions.append(copy);
   } catch (e) {
