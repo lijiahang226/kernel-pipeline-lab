@@ -25,7 +25,11 @@ Use **Fill all blanks** to complete missing inputs. Check **Example** and **Tria
 
 Local files stay in the browser. The viewer fetches public metadata and code from `api.github.com` without credentials. Inspect reports and agent briefs before sharing them. They can include identifiers, shape values, source locations and imported measurements.
 
-For separate `T.Cube()` and `T.Vector(...)` scopes, choose **Inspect structure**. Follow a buffer through both scopes, check first and last references, or select signal markers in **Pipeline**. This view includes alternative branches and reports opaque calls. It does not infer timing from cross-core flag order.
+For separate `T.Cube()` and `T.Vector(...)` scopes, choose **Simulate pipeline** or open two files and choose **Compare pipelines**. Review the chip, block and shared inputs. Add imported Python helpers locally for each version. Use **Inspect structure** to follow buffers through alternative branches without resolving a shape.
+
+- In **Pipeline**, select a wait to follow its producers. **Critical path** highlights events with zero slack under the selected queue order. The two versions share a time axis.
+- **What-if** reschedules a block or the full grid with one rate, transfer volume or handoff cost changed at a time.
+- **Grid** shows modeled loads for every Cube group. Select a group to inspect its longest block. Estimates depend on the chosen branch, block placement and rate assumptions.
 
 ## What the numbers mean
 

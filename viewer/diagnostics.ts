@@ -1,4 +1,5 @@
 import { engines, estimate, resource, schedule, settings, type Estimate, type Rates } from "./estimate.ts";
+import { timingMargin, type Constraint } from "./slack.ts";
 import type { analyzeTir } from "./tir.ts";
 type Model = ReturnType<typeof analyzeTir>;
 export type Analyzed = { model: Model; t: Estimate; label: string };
@@ -8,8 +9,11 @@ export function criticalPath({ plan, tasks }: Pick<Estimate, "plan" | "tasks">, 
   const close = (a: number, b: number) =>
     Math.abs(a - b) <= Math.max(1e-8, Math.max(a, b) * Number.EPSILON * 64);
   const incoming = spans.map(() => new Map<number, string[]>());
+  const constraints = spans.map(() => [] as Constraint[]);
   function link(i: number, prev: number | undefined, kinds: string[]) {
-    if (prev === undefined || !close(spans[prev][1], spans[i][0])) return;
+    if (prev === undefined) return;
+    constraints[i].push({ from: prev, lag: 0, reason: kinds.join(" + ") });
+    if (!close(spans[prev][1], spans[i][0])) return;
     incoming[i].set(prev, [...new Set([...(incoming[i].get(prev) ?? []), ...kinds])]);
   }
   const lanes = new Map<number, number>();
@@ -27,6 +31,7 @@ export function criticalPath({ plan, tasks }: Pick<Estimate, "plan" | "tasks">, 
       link(i, gm, ["GM queue"]);
       gm = i;
     }
+  const { slack } = timingMargin(spans, order, constraints, end);
   const ends = order.filter((i) => close(spans[i][1], end));
   const all = new Set(ends);
   for (const i of order.reverse()) if (all.has(i)) for (const j of incoming[i].keys()) all.add(j);
@@ -46,7 +51,7 @@ export function criticalPath({ plan, tasks }: Pick<Estimate, "plan" | "tasks">, 
     reasons: j ? incoming[op].get(chain[j - 1])! : [],
     ties: incoming[op].size,
   }));
-  return { all, chain, links, incoming, pieces, ns, ends };
+  return { all, chain, links, incoming, pieces, ns, ends, slack };
 }
 
 export function peakDetails(m: Model, space = "UB") {

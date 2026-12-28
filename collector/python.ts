@@ -215,7 +215,7 @@ export function inspectPython(raw: string) {
   if (raw.length > 1024 * 1024 || raw.includes("\0")) throw Error("Use a UTF-8 Python file up to 1 MiB.");
   const starts = [0];
   for (const m of raw.matchAll(/\n/g)) starts.push(m.index! + 1);
-  function line(n: Node) {
+  function line(n: Pick<Node, "from">) {
     let low = 0,
       hi = starts.length;
     while (low + 1 < hi) {

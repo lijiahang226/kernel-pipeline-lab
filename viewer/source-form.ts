@@ -11,6 +11,7 @@ import { node, box, btn } from "./widgets.ts";
 import { inputPanel } from "./input-panel.ts";
 import { hasEngineScopes } from "../collector/structure.ts";
 import { showStructure } from "./structure-pane.ts";
+import { showCross } from "./cross-pane.ts";
 function fieldLabel(name: string, c: HTMLInputElement | HTMLSelectElement) {
   const label = node("label", "", name);
   c.setAttribute("aria-label", name);
@@ -208,12 +209,12 @@ export function sourceForm(
         node(
           "p",
           "hint",
-          "This kernel schedules Cube and Vector separately. Inspect both scopes in source order without filling in a shape. Timing and numeric comparisons require a resolved schedule.",
+          "Separate Cube and Vector scopes. Simulate a pipeline, test rate changes and inspect the grid, or inspect structure without a shape.",
         ),
       );
       const actions = box(
         "actions",
-        btn(other ? "Inspect A" : "Inspect structure", () => showStructure(form, file, current()), "primary"),
+        btn(other ? "Inspect A" : "Inspect structure", () => showStructure(form, file, current()), "border"),
       );
       if (other)
         actions.append(
@@ -222,6 +223,24 @@ export function sourceForm(
             () => showStructure(form, other.file, other.file.kernels[second.selectedIndex]),
             "border",
           ),
+        );
+      const a = { file, index: pick.selectedIndex, name };
+      const b = other && { file: other.file, index: second.selectedIndex, name: other.name };
+      const left = hasEngineScopes(file, current()),
+        right = b && hasEngineScopes(b.file, b.file.kernels[b.index]);
+      if (left)
+        actions.prepend(
+          btn(
+            other ? "Simulate A" : "Simulate pipeline",
+            () => showCross(form, chip.value, a),
+            right ? "border" : "primary",
+          ),
+        );
+      if (b && right)
+        actions.append(btn("Simulate B", () => showCross(form, chip.value, b), left ? "border" : "primary"));
+      if (b && left && right)
+        actions.prepend(
+          btn("Compare pipelines", () => showCross(form, chip.value, swap ? b : a, swap ? a : b), "primary"),
         );
       structural.append(actions);
       sides();

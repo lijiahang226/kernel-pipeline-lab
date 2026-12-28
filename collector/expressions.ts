@@ -50,7 +50,10 @@ export function argumentsOf(file: SourceFile, n: Node) {
 }
 export function expressions(file: SourceFile, inputs: Inputs) {
   const { text, fail } = file;
-  const hooks: { macro?: (n: Node, e: Env, op: string) => Value | undefined } = {};
+  const hooks: {
+    macro?: (n: Node, e: Env, op: string) => Value | undefined;
+    read?: (n: Node, t: Tensor, i: number) => number | undefined;
+  } = {};
   let budget = 250000;
   function tick(n: Node) {
     if (--budget < 0) fail(n, "Expansion limit reached. Try a smaller shape.");
@@ -60,6 +63,17 @@ export function expressions(file: SourceFile, inputs: Inputs) {
   }
   function num(n: Node, e: Env) {
     return integer(value(n, e), n);
+  }
+  // Lezer can attach a following boolean chain to the operand of an unparenthesized "not".
+  function negate(n: Node, e: Env): Value {
+    if (n.name === "BinaryExpression") {
+      const [lhs, op, rhs] = children(n);
+      if (op.name === "or" || op.name === "and") {
+        const first = negate(lhs, e);
+        return (op.name === "and") === !!first ? value(rhs, e) : first;
+      }
+    }
+    return Number(!value(n, e));
   }
   function value(n: Node, e: Env): Value {
     tick(n);
@@ -90,6 +104,7 @@ export function expressions(file: SourceFile, inputs: Inputs) {
       case "ConditionalExpression":
         return value(num(c[2], e) ? c[0] : c[4], e);
       case "UnaryExpression": {
+        if (c[0].name === "not") return negate(c[1], e);
         const v = value(c[1], e);
         if (typeof v !== "number") break;
         switch (text(c[0])) {
@@ -97,8 +112,6 @@ export function expressions(file: SourceFile, inputs: Inputs) {
             return -v;
           case "+":
             return v;
-          case "not":
-            return Number(!v);
         }
         break;
       }
@@ -203,7 +216,15 @@ export function expressions(file: SourceFile, inputs: Inputs) {
           const x = num(c[0].firstChild!, e);
           return x === 0 ? 0 : Math.abs(x).toString(2).length;
         }
-        if (op === "T.cast" && pos.length === 2 && ["int32", "int64"].includes(String(value(pos[1], e))))
+        if (op === "T.float32" && pos.length === 1 && hooks.read) {
+          const v = value(pos[0], e);
+          if (typeof v === "number") return v;
+        }
+        if (
+          (op === "T.cast" || op === "T.Cast") &&
+          pos.length === 2 &&
+          ["int32", "int64"].includes(String(value(pos[1], e)))
+        )
           return num(pos[0], e);
         if ((op === "log" || op === "math.log") && pos.length === 1) return Math.log(num(pos[0], e));
         if (["T.min", "min", "T.max", "max", "T.ceildiv", "T.ceil_div"].includes(op) && pos.length === 2) {
@@ -219,6 +240,10 @@ export function expressions(file: SourceFile, inputs: Inputs) {
       }
       case "MemberExpression": {
         if (s === "T.Stage") return stageScope;
+        if (n.getChild("PropertyName") && text(c.at(-1)!) === "dtype") {
+          const t = e.get(text(c[0]));
+          if (t && typeof t === "object" && !Array.isArray(t)) return t.dtype;
+        }
         if (n.getChild("PropertyName") && text(c.at(-1)!) === "shape") {
           const t = e.get(text(c[0]));
           if (t && typeof t === "object" && !Array.isArray(t)) return t.shape;
@@ -248,6 +273,12 @@ export function expressions(file: SourceFile, inputs: Inputs) {
             if (coord < 0 || coord >= a.shape[axis]) return fail(n, "Control index out of bounds for " + s);
             if (axis) idx = idx * a.shape[axis] + coord;
           }
+        }
+        if (!Array.isArray(a) && hooks.read) {
+          if (parts.length !== a.shape.length || idx < 0 || idx >= product(a.shape))
+            fail(n, "Expected a valid scalar index for " + s);
+          const element = hooks.read(n, a, idx);
+          if (element !== undefined) return element;
         }
         const v = Array.isArray(a) ? a : inputs[a.name];
         if (!Array.isArray(v) || !Number.isSafeInteger(v[idx]))

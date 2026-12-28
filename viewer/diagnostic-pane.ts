@@ -148,6 +148,11 @@ export function diagnosticPane(entries: Analyzed[], chart: HTMLElement) {
       ),
   );
   const paths = entries.map(({ model, t }) => criticalPath(t, model));
+  paths.forEach((p, i) =>
+    bars[i].forEach((bar, op) => {
+      if (p.slack[op] !== undefined) bar.title += " · Slack " + ns(p.slack[op]);
+    }),
+  );
   function focus(i: number, ops: number[]) {
     const panel = bars[i],
       first = panel.get(ops[0]);

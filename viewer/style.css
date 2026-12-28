@@ -648,6 +648,70 @@ dialog::backdrop {
 }
 .structure-choice:empty,.source-form.split-source>.structure-choice~*,.source-form[hidden]{display:none!important}
 dialog:has(.structure-view){width:min(1050px,97vw);max-height:95dvh}
+.cross-pane .structure-top{margin:8px 0}
+.cross-pane .structure-top button:last-child{margin-right:0}
+.cross-block{display:flex;align-items:center;gap:6px}
+.cross-pane .structure-top select{width:auto}
+.cross-inputs .hint{overflow-wrap:anywhere}
+.cross-inputs .hint:empty{display:none}
+.cross-result .structure-top select{min-width:min(100%,240px)}
+.cross-pane .structure-top input[type=number]{width:70px;padding:6px}
+.cross-pane .structure-top input[type=file]{min-width:0;max-width:100%}
+.cross-inputs,.cross-notes{margin:12px 0}
+.cross-pane summary{cursor:pointer;color:var(--blue);overflow-wrap:anywhere}
+.cross-inputs textarea{width:100%;height:175px;font:13px/1.5 var(--mono);resize:vertical;padding:10px;border:1px solid var(--rule)}
+.cross-warning{padding:7px 10px;color:#77470b;background:#fff5e0;overflow-wrap:anywhere}
+.cross-pane .structure-detail{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.cross-pane .structure-detail button{text-align:left;overflow-wrap:anywhere}
+.cross-pane .flow-stat{min-width:0;padding:0 10px}
+.cross-pane .flow-stat strong{font-size:17px}
+.cross-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;margin-right:auto}
+.cross-legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;background:var(--tone)}
+.cross-pane .compute{--tone:#266ec9}
+.cross-pane .copy{--tone:#198974}
+.cross-pane .control{--tone:#62758a}
+.cross-pane .local{--tone:#e6c692}
+.cross-pane .blocked{--tone:#d67b11}
+.cross-pane .signal{--tone:#8457b9}
+.cross-scroll{overflow-x:auto;max-width:100%;scrollbar-width:thin}
+.cross-chart .flow-label{position:sticky;left:0;background:white;z-index:5;font-size:12px}
+.cross-chart .flow-lane{grid-template-columns:145px minmax(0,1fr)}
+.cross-chart .flow-track{min-height:26px}
+.cross-chart .flow-op{background:var(--tone);height:16px;top:5px;border-radius:2px;box-shadow:inset -1px 0 #ffffff66}
+.cross-chart .flow-op.signal{z-index:1;top:1px;height:24px;min-width:3px}
+.cross-chart .flow-op:is(.selected,.sender,:hover){outline:2px solid #142b48;z-index:3}
+.cross-chart .flow-op.sender{outline-color:#6634b6}
+.cross-table{border-collapse:collapse;min-width:650px;width:100%;font:12px var(--mono);text-align:right}
+.cross-table td,.cross-table th{padding:6px 8px;border-block-end:1px solid var(--light);text-align:right}
+.cross-table tr>:first-child{text-align:left}
+.cross-table thead{color:var(--secondary);background:#f5f8fb}
+.cross-table tbody tr:first-child{font-weight:600}
+.cross-dashboard .flow-tabs{border-bottom:1px solid var(--rule);margin-bottom:10px}
+.cross-dashboard .flow-tab{padding-block:8px;font-size:14px}
+.cross-dashboard .border[aria-pressed=true]{background:#eaf2ff;border-color:#517ed1;color:var(--blue)}
+.cross-dashboard .trial-scope button{margin-right:0}
+.cross-dashboard .hint,.cross-files{overflow-wrap:anywhere;margin:8px 0;line-height:1.5}
+.cross-dashboard .cross-content{min-width:0}
+.cross-critical .flow-op:not(.critical,.sender,.selected,:hover){opacity:.18}
+.cross-chain{background:#f5f8fb;padding:4px 12px;border-radius:4px}
+.cross-chain select{min-width:0;flex:1}
+.cross-double .flow-lane{grid-template-columns:196px minmax(0,1fr)}
+.cross-double .flow-lane:nth-child(even) .flow-label{background:#f4f7fb}
+.cross-dashboard .structure-detail button{text-align:left;justify-self:start}
+.cross-dashboard .structure-detail code{white-space:normal;line-height:1.5}
+.cross-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:5px;margin:12px 2px}
+.cross-cell{display:flex;position:relative;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px;border-radius:3px;font:12px var(--mono)}
+.cross-cell.slowest:after{content:"";position:absolute;right:8px;top:8px;background:currentColor;height:5px;width:5px;border-radius:50%}
+.cross-cell[aria-pressed=true],.cross-cell:hover{outline:2px solid var(--ink);outline-offset:1px}
+.cross-grid .structure-top h3{margin-right:auto}
+.cross-grid .structure-top{margin-top:14px}
+.cross-grid .flow-stats,.cross-result .flow-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:680px){
+  .cross-grid .flow-stats,.cross-result .flow-stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+  .cross-map{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cross-cell{padding:7px 5px}
+  .cross-double .flow-lane{grid-template-columns:170px minmax(0,1fr)}
+}
 .structure-view,.structure-choice{min-width:0;font-size:13px}
 .structure-top,.site-names{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .structure-top select{max-width:100%;min-height:32px;padding:4px 8px;background:white;border:1px solid var(--rule);border-radius:4px}
@@ -827,7 +891,18 @@ dialog:has(.input-panel)>.title{position:sticky;top:-20px;z-index:3;background:w
   .sheet-actions select {max-width:155px}
 }
 .source-pair {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:end;margin:12px 0}
-dialog:has(.source-pair) {width:min(800px,96vw)}
+dialog:has(.source-pair):not(:has(.cross-pane)) {width:min(800px,96vw)}
+@media(max-width:720px){
+  .cross-dashboard .cross-table{display:block;min-width:0;font-size:11px}
+  .cross-dashboard .cross-table thead{position:absolute;width:1px;overflow:hidden;clip-path:inset(100%)}
+  .cross-dashboard .cross-table tbody{display:grid}
+  .cross-dashboard .cross-table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px 0;border-bottom:1px solid var(--rule)}
+  .cross-dashboard .cross-table tr:has(td:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cross-dashboard .cross-table tr:has(td:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cross-dashboard .cross-table td{padding:0;text-align:left;border:0;overflow-wrap:anywhere}
+  .cross-dashboard .cross-table td:first-child{grid-column:1/-1;font:600 12px "Segoe UI",sans-serif}
+  .cross-dashboard .cross-table td:not(:first-child):before{content:attr(data-title);display:block;color:var(--quiet);font:11px/1.6 "Segoe UI",sans-serif}
+}
 .source-form button.primary {background:var(--blue);color:white}
 .source-form button.primary:disabled {opacity:.55}
 .source-pair button {min-height:32px}

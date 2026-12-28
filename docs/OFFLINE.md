@@ -4,7 +4,17 @@ Offline viewer · Synthetic examples only
 
 Open `index.html` in a recent desktop browser. It works offline. Drop files onto the page or use **Open**. The viewer reads TileLang Python as text and never imports or runs a kernel. The bundled examples illustrate the source model. They have not been compiled or run on a device.
 
-For kernels with separate Cube and Vector scopes, **Inspect structure** shows source references and flags. Both sides of conditions are visible. Loop bodies appear once at each call site. This view cannot determine elapsed time or safe memory reuse across engines.
+For kernels with separate Cube and Vector scopes, **Inspect structure** shows source references and flags across both sides of conditions. Loop bodies appear once at each call site.
+
+Choose **Simulate pipeline** to estimate one block. Review **Shape & branch controls** and add local Python helpers together when definitions live in imported modules. The viewer parses these files without executing them. Supply integer arrays for data-dependent branches. For a long consecutive run, `{"sequence": 0, "patch": {"7": -1}}` supplies the index at each position except position 7. These inputs stand in for computed controls. Check the assumed branch before interpreting results.
+
+Choose a wait in the list to see matching signal locations. Cross-core wait merges intervals during which any receiving pipe was blocked. The smaller number below it measures the intersection with internal compute gaps. Other pipes can keep working during a wait. The estimate excludes device launch, caching and compiler scheduling. A cycle or an unpaired flag stops the simulation.
+
+**Critical path** highlights events with zero slack and lists one chain through any ties. Slack tells you how long an event can be delayed without extending the block under the current resource order. The wait inspector also reports how much waiting overlaps computation or transfers.
+
+**What-if** varies one assumption at a time. Select **Full grid** to include every block. **Grid** assigns successive blocks round-robin to Cube groups. Select a cell to see work, traffic and the longest block assigned to that group. An incomplete scan withholds grid totals.
+
+Drop two split kernels to **Compare pipelines** on one time axis. Both versions use the same chip and scenario. Their tensor types and shapes must agree. Check that the versions perform equivalent work. If block counts differ, use the full-grid comparison. A negative span delta means the second version is faster in the model.
 
 ## Split Tone
 
