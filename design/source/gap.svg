@@ -1,0 +1,2543 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1440"
+   height="873"
+   viewBox="0 0 1440 873"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="gap.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="view"
+     inkscape:document-units="px"
+     pagecolor="#ffffff"
+     inkscape:deskcolor="#e7ebee"
+     showborder="true"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0" />
+  <g
+     id="u1"
+     inkscape:label="00 · Canvas"
+     inkscape:groupmode="layer">
+    <rect
+       id="u2"
+       inkscape:label="White background"
+       x="0"
+       y="0"
+       width="1440"
+       height="873"
+       rx="0"
+       fill="#FFFFFF" />
+  </g>
+  <g
+     id="u3"
+     inkscape:label="01 · Kernel and data source"
+     inkscape:groupmode="layer">
+    <g
+       id="u4"
+       inkscape:label="Pipeline mark">
+      <rect
+         id="u5"
+         inkscape:label="Fill"
+         x="48"
+         y="21"
+         width="15"
+         height="4"
+         rx="1"
+         fill="#192630" />
+      <rect
+         id="u6"
+         inkscape:label="Fill"
+         x="54"
+         y="28"
+         width="17"
+         height="4"
+         rx="1"
+         fill="#2457C6" />
+      <rect
+         id="u7"
+         inkscape:label="Fill"
+         x="48"
+         y="35"
+         width="10"
+         height="4"
+         rx="1"
+         fill="#192630" />
+    </g>
+    <text
+       id="u8"
+       inkscape:label="Pipeline comparison"
+       xml:space="preserve"
+       x="81"
+       y="35.78"
+       text-anchor="start"
+       fill="#192630"
+       font-family="Segoe UI"
+       font-size="17"
+       font-weight="700">Pipeline comparison</text>
+    <rect
+       id="u9"
+       inkscape:label="Vertical rule"
+       x="272"
+       y="21"
+       width="1"
+       height="18"
+       rx="0"
+       fill="#DBE1E7" />
+    <text
+       id="u10"
+       inkscape:label="row_gain"
+       xml:space="preserve"
+       x="293"
+       y="35.4"
+       text-anchor="start"
+       fill="#192630"
+       font-family="Consolas"
+       font-size="18"
+       font-weight="700">row_gain</text>
+    <text
+       id="u11"
+       inkscape:label="3 × 1024"
+       xml:space="preserve"
+       x="392"
+       y="34.5"
+       text-anchor="start"
+       fill="#4D5C6E"
+       font-family="Consolas"
+       font-size="15"
+       font-weight="400">3 × 1024</text>
+    <text
+       id="u12"
+       inkscape:label="FP16"
+       xml:space="preserve"
+       x="481"
+       y="34.5"
+       text-anchor="start"
+       fill="#4D5C6E"
+       font-family="Consolas"
+       font-size="15"
+       font-weight="400">FP16</text>
+    <text
+       id="u13"
+       inkscape:label="AIV0"
+       xml:space="preserve"
+       x="1242"
+       y="34.2"
+       text-anchor="end"
+       fill="#4D5C6E"
+       font-family="Consolas"
+       font-size="14"
+       font-weight="400">AIV0</text>
+    <rect
+       id="u14"
+       inkscape:label="Vertical rule"
+       x="1264"
+       y="22"
+       width="1"
+       height="16"
+       rx="0"
+       fill="#DBE1E7" />
+    <text
+       id="u15"
+       inkscape:label="Synthetic data"
+       xml:space="preserve"
+       x="1392"
+       y="34.42"
+       text-anchor="end"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Synthetic data</text>
+    <rect
+       id="u16"
+       inkscape:label="Sample indicator"
+       x="1291"
+       y="27"
+       width="6"
+       height="6"
+       rx="1"
+       fill="#8997A5" />
+    <rect
+       id="u17"
+       inkscape:label="Horizontal rule"
+       x="0"
+       y="60"
+       width="1440"
+       height="1"
+       rx="0"
+       fill="#DBE1E7" />
+  </g>
+  <g
+     id="u18"
+     inkscape:label="02 · Timeline controls"
+     inkscape:groupmode="layer">
+    <text
+       id="u19"
+       inkscape:label="Timeline"
+       xml:space="preserve"
+       x="48"
+       y="102.12"
+       text-anchor="start"
+       fill="#192630"
+       font-family="Segoe UI"
+       font-size="18"
+       font-weight="700">Timeline</text>
+    <g
+       id="u20"
+       inkscape:label="Compute gaps">
+      <text
+         id="u22"
+         inkscape:label="Compute gaps"
+         xml:space="preserve"
+         x="211.5"
+         y="100.76"
+         text-anchor="middle"
+         fill="#2457C6"
+         font-family="Segoe UI"
+         font-size="14"
+         font-weight="700">Compute gaps</text>
+      <rect
+         id="u23"
+         inkscape:label="Horizontal rule"
+         x="159"
+         y="113"
+         width="105"
+         height="2"
+         rx="0"
+         fill="#2457C6" />
+    </g>
+    <g
+       id="u24"
+       inkscape:label="Load overlap">
+      <text
+         id="u26"
+         inkscape:label="Load overlap"
+         xml:space="preserve"
+         x="333.5"
+         y="100.76"
+         text-anchor="middle"
+         fill="#4D5C6E"
+         font-family="Segoe UI"
+         font-size="14"
+         font-weight="400">Load overlap</text>
+    </g>
+    <text
+       id="u27"
+       inkscape:label="Iteration"
+       xml:space="preserve"
+       x="1273"
+       y="100.42"
+       text-anchor="end"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Iteration</text>
+    <g
+       id="u28"
+       inkscape:label="Iteration 1">
+      <text
+         id="u30"
+         inkscape:label="1"
+         xml:space="preserve"
+         x="1307"
+         y="100.5"
+         text-anchor="middle"
+         fill="#4D5C6E"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">1</text>
+    </g>
+    <g
+       id="u31"
+       inkscape:label="Iteration 2">
+      <rect
+         id="u33"
+         inkscape:label="Active iteration"
+         x="1325"
+         y="82"
+         width="32"
+         height="28"
+         rx="4"
+         fill="#E8EFFF" />
+      <text
+         id="u34"
+         inkscape:label="2"
+         xml:space="preserve"
+         x="1341"
+         y="100.5"
+         text-anchor="middle"
+         fill="#2457C6"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="700">2</text>
+    </g>
+    <g
+       id="u35"
+       inkscape:label="Iteration 3">
+      <text
+         id="u37"
+         inkscape:label="3"
+         xml:space="preserve"
+         x="1375"
+         y="100.5"
+         text-anchor="middle"
+         fill="#4D5C6E"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">3</text>
+    </g>
+  </g>
+  <g
+     id="u38"
+     inkscape:label="03 · Axis and grid"
+     inkscape:groupmode="layer">
+    <rect
+       id="u39"
+       inkscape:label="Horizontal rule"
+       x="48"
+       y="132"
+       width="1344"
+       height="1"
+       rx="0"
+       fill="#DBE1E7" />
+    <text
+       id="u40"
+       inkscape:label="Time (cycles)"
+       xml:space="preserve"
+       x="48"
+       y="157.42"
+       text-anchor="start"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Time (cycles)</text>
+    <text
+       id="u41"
+       inkscape:label="0"
+       xml:space="preserve"
+       x="226"
+       y="157.2"
+       text-anchor="middle"
+       fill="#5B697A"
+       font-family="Consolas"
+       font-size="14"
+       font-weight="400">0</text>
+    <rect
+       id="u42"
+       inkscape:label="Vertical rule"
+       x="226"
+       y="169"
+       width="1"
+       height="305"
+       rx="0"
+       fill="#E3E8EE" />
+    <rect
+       id="u43"
+       inkscape:label="Vertical rule"
+       x="283.6"
+       y="171"
+       width="1"
+       height="3"
+       rx="0"
+       fill="#D6DEE5" />
+    <text
+       id="u44"
+       inkscape:label="12"
+       xml:space="preserve"
+       x="341.2"
+       y="157.2"
+       text-anchor="middle"
+       fill="#5B697A"
+       font-family="Consolas"
+       font-size="14"
+       font-weight="400">12</text>
+    <rect
+       id="u45"
+       inkscape:label="Vertical rule"
+       x="341.2"
+       y="169"
+       width="1"
+       height="305"
+       rx="0"
+       fill="#E3E8EE" />
+    <rect
+       id="u46"
+       inkscape:label="Vertical rule"
+       x="398.8"
+       y="171"
+       width="1"
+       height="3"
+       rx="0"
+       fill="#D6DEE5" />
+    <text
+       id="u47"
+       inkscape:label="24"
+       xml:space="preserve"
+       x="456.4"
+       y="157.2"
+       text-anchor="middle"
+       fill="#5B697A"
+       font-family="Consolas"
+       font-size="14"
+       font-weight="400">24</text>
+    <rect
+       id="u48"
+       inkscape:label="Vertical rule"
+       x="456.4"
+       y="169"
+       width="1"
+       height="305"
+       rx="0"
+       fill="#E3E8EE" />
+    <rect
+       id="u49"
+       inkscape:label="Vertical rule"
+       x="514"
+       y="171"
+       width="1"
+       height="3"
+       rx="0"
+       fill="#D6DEE5" />
+    <text
+       id="u50"
+       inkscape:label="36"
+       xml:space="preserve"
+       x="571.6"
+       y="157.2"
+       text-anchor="middle"
+       fill="#5B697A"
+       font-family="Consolas"
+       font-size="14"
+       font-weight="400">36</text>
+    <rect
+       id="u51"
+       inkscape:label="Vertical rule"
+       x="571.6"
+       y="169"
+       width="1"
+       height="305"
+       rx="0"
+       fill="#E3E8EE" />
+    <rect
+       id="u52"
+       inkscape:label="Vertical rule"
+       x="629.2"
+       y="171"
+       width="1"
+       height="3"
+       rx="0"
+       fill="#D6DEE5" />
+    <text
+       id="u53"
+       inkscape:label="48"
+       xml:space="preserve"
+       x="686.8"
+       y="157.2"
+       text-anchor="middle"
+       fill="#5B697A"
+       font-family="Consolas"
+       font-size="14"
+       font-weight="400">48</text>
+    <rect
+       id="u54"
+       inkscape:label="Vertical rule"
+       x="686.8"
+       y="169"
+       width="1"
+       height="305"
+       rx="0"
+       fill="#E3E8EE" />
+    <rect
+       id="u55"
+       inkscape:label="Vertical rule"
+       x="744.4"
+       y="171"
+       width="1"
+       height="3"
+       rx="0"
+       fill="#D6DEE5" />
+    <text
+       id="u56"
+       inkscape:label="60"
+       xml:space="preserve"
+       x="802"
+       y="157.2"
+       text-anchor="middle"
+       fill="#5B697A"
+       font-family="Consolas"
+       font-size="14"
+       font-weight="400">60</text>
+    <rect
+       id="u57"
+       inkscape:label="Vertical rule"
+       x="802"
+       y="169"
+       width="1"
+       height="305"
+       rx="0"
+       fill="#E3E8EE" />
+    <rect
+       id="u58"
+       inkscape:label="Vertical rule"
+       x="859.6"
+       y="171"
+       width="1"
+       height="3"
+       rx="0"
+       fill="#D6DEE5" />
+    <text
+       id="u59"
+       inkscape:label="72"
+       xml:space="preserve"
+       x="917.2"
+       y="157.2"
+       text-anchor="middle"
+       fill="#5B697A"
+       font-family="Consolas"
+       font-size="14"
+       font-weight="400">72</text>
+    <rect
+       id="u60"
+       inkscape:label="Vertical rule"
+       x="917.2"
+       y="169"
+       width="1"
+       height="305"
+       rx="0"
+       fill="#E3E8EE" />
+    <rect
+       id="u61"
+       inkscape:label="Vertical rule"
+       x="974.8"
+       y="171"
+       width="1"
+       height="3"
+       rx="0"
+       fill="#D6DEE5" />
+    <text
+       id="u62"
+       inkscape:label="84"
+       xml:space="preserve"
+       x="1032.4"
+       y="157.2"
+       text-anchor="middle"
+       fill="#5B697A"
+       font-family="Consolas"
+       font-size="14"
+       font-weight="400">84</text>
+    <rect
+       id="u63"
+       inkscape:label="Vertical rule"
+       x="1032.4"
+       y="169"
+       width="1"
+       height="305"
+       rx="0"
+       fill="#E3E8EE" />
+    <rect
+       id="u64"
+       inkscape:label="Vertical rule"
+       x="1090"
+       y="171"
+       width="1"
+       height="3"
+       rx="0"
+       fill="#D6DEE5" />
+    <text
+       id="u65"
+       inkscape:label="96"
+       xml:space="preserve"
+       x="1147.6"
+       y="157.2"
+       text-anchor="middle"
+       fill="#5B697A"
+       font-family="Consolas"
+       font-size="14"
+       font-weight="400">96</text>
+    <rect
+       id="u66"
+       inkscape:label="Vertical rule"
+       x="1147.6"
+       y="169"
+       width="1"
+       height="305"
+       rx="0"
+       fill="#E3E8EE" />
+    <rect
+       id="u67"
+       inkscape:label="Vertical rule"
+       x="1205.2"
+       y="171"
+       width="1"
+       height="3"
+       rx="0"
+       fill="#D6DEE5" />
+    <text
+       id="u68"
+       inkscape:label="108"
+       xml:space="preserve"
+       x="1262.8"
+       y="157.2"
+       text-anchor="middle"
+       fill="#5B697A"
+       font-family="Consolas"
+       font-size="14"
+       font-weight="400">108</text>
+    <rect
+       id="u69"
+       inkscape:label="Vertical rule"
+       x="1262.8"
+       y="169"
+       width="1"
+       height="305"
+       rx="0"
+       fill="#E3E8EE" />
+    <rect
+       id="u70"
+       inkscape:label="Vertical rule"
+       x="1320.4"
+       y="171"
+       width="1"
+       height="3"
+       rx="0"
+       fill="#D6DEE5" />
+    <text
+       id="u71"
+       inkscape:label="120"
+       xml:space="preserve"
+       x="1378"
+       y="157.2"
+       text-anchor="middle"
+       fill="#5B697A"
+       font-family="Consolas"
+       font-size="14"
+       font-weight="400">120</text>
+    <rect
+       id="u72"
+       inkscape:label="Vertical rule"
+       x="1378"
+       y="169"
+       width="1"
+       height="305"
+       rx="0"
+       fill="#E3E8EE" />
+    <rect
+       id="u73"
+       inkscape:label="Horizontal rule"
+       x="48"
+       y="174"
+       width="1344"
+       height="1"
+       rx="0"
+       fill="#DBE1E7" />
+    <rect
+       id="u74"
+       inkscape:label="Horizontal rule"
+       x="48"
+       y="324"
+       width="1344"
+       height="1"
+       rx="0"
+       fill="#DBE1E7" />
+    <rect
+       id="u75"
+       inkscape:label="Horizontal rule"
+       x="48"
+       y="474"
+       width="1344"
+       height="1"
+       rx="0"
+       fill="#DBE1E7" />
+    <rect
+       id="u76"
+       inkscape:label="Horizontal rule"
+       x="150"
+       y="224"
+       width="1242"
+       height="1"
+       rx="0"
+       fill="#F0F2F5" />
+    <rect
+       id="u77"
+       inkscape:label="Horizontal rule"
+       x="150"
+       y="274"
+       width="1242"
+       height="1"
+       rx="0"
+       fill="#F0F2F5" />
+    <rect
+       id="u78"
+       inkscape:label="Horizontal rule"
+       x="150"
+       y="374"
+       width="1242"
+       height="1"
+       rx="0"
+       fill="#F0F2F5" />
+    <rect
+       id="u79"
+       inkscape:label="Horizontal rule"
+       x="150"
+       y="424"
+       width="1242"
+       height="1"
+       rx="0"
+       fill="#F0F2F5" />
+  </g>
+  <g
+     id="u80"
+     inkscape:label="04 · A Single buffer"
+     inkscape:groupmode="layer">
+    <g
+       id="u81"
+       inkscape:label="Run selector">
+      <text
+         id="u83"
+         inkscape:label="A"
+         xml:space="preserve"
+         x="59"
+         y="243.4"
+         text-anchor="start"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="18"
+         font-weight="700">A</text>
+      <text
+         id="u84"
+         inkscape:label="Single buffer"
+         xml:space="preserve"
+         x="59"
+         y="264.42"
+         text-anchor="start"
+         fill="#4D5C6E"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="400">Single buffer</text>
+    </g>
+    <text
+       id="u85"
+       inkscape:label="MTE2"
+       xml:space="preserve"
+       x="207"
+       y="203.5"
+       text-anchor="end"
+       fill="#4D5C6E"
+       font-family="Consolas"
+       font-size="15"
+       font-weight="400">MTE2</text>
+    <text
+       id="u86"
+       inkscape:label="Vector"
+       xml:space="preserve"
+       x="207"
+       y="253.5"
+       text-anchor="end"
+       fill="#4D5C6E"
+       font-family="Consolas"
+       font-size="15"
+       font-weight="400">Vector</text>
+    <text
+       id="u87"
+       inkscape:label="MTE3"
+       xml:space="preserve"
+       x="207"
+       y="303.5"
+       text-anchor="end"
+       fill="#4D5C6E"
+       font-family="Consolas"
+       font-size="15"
+       font-weight="400">MTE3</text>
+    <g
+       id="u88"
+       inkscape:label="Compute gaps 1">
+      <rect
+         id="u89"
+         inkscape:label="Highlight fill"
+         x="571.6"
+         y="235"
+         width="115.2"
+         height="28"
+         rx="0"
+         fill="#FFF5E4" />
+      <path
+         id="u90"
+         inkscape:label="Hatch stroke"
+         d="M571.6,263 L572.9,263 L600.9,235 L599.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u91"
+         inkscape:label="Hatch stroke"
+         d="M578.6,263 L579.9,263 L607.9,235 L606.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u92"
+         inkscape:label="Hatch stroke"
+         d="M585.6,263 L586.9,263 L614.9,235 L613.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u93"
+         inkscape:label="Hatch stroke"
+         d="M592.6,263 L593.9,263 L621.9,235 L620.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u94"
+         inkscape:label="Hatch stroke"
+         d="M599.6,263 L600.9,263 L628.9,235 L627.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u95"
+         inkscape:label="Hatch stroke"
+         d="M606.6,263 L607.9,263 L635.9,235 L634.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u96"
+         inkscape:label="Hatch stroke"
+         d="M613.6,263 L614.9,263 L642.9,235 L641.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u97"
+         inkscape:label="Hatch stroke"
+         d="M620.6,263 L621.9,263 L649.9,235 L648.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u98"
+         inkscape:label="Hatch stroke"
+         d="M627.6,263 L628.9,263 L656.9,235 L655.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u99"
+         inkscape:label="Hatch stroke"
+         d="M634.6,263 L635.9,263 L663.9,235 L662.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u100"
+         inkscape:label="Hatch stroke"
+         d="M641.6,263 L642.9,263 L670.9,235 L669.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u101"
+         inkscape:label="Hatch stroke"
+         d="M648.6,263 L649.9,263 L677.9,235 L676.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u102"
+         inkscape:label="Hatch stroke"
+         d="M655.6,263 L656.9,263 L684.9,235 L683.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u103"
+         inkscape:label="Hatch stroke"
+         d="M662.6,263 L663.9,263 L686.5,240.4 L685.2,240.4 Z"
+         fill="#F0C78A" />
+      <path
+         id="u104"
+         inkscape:label="Hatch stroke"
+         d="M669.6,263 L670.9,263 L686.5,247.4 L685.2,247.4 Z"
+         fill="#F0C78A" />
+      <path
+         id="u105"
+         inkscape:label="Hatch stroke"
+         d="M676.6,263 L677.9,263 L686.5,254.4 L685.2,254.4 Z"
+         fill="#F0C78A" />
+      <path
+         id="u106"
+         inkscape:label="Hatch stroke"
+         d="M683.6,263 L684.9,263 L686.5,261.4 L685.2,261.4 Z"
+         fill="#F0C78A" />
+      <path
+         id="u107"
+         inkscape:label="Hatch stroke"
+         d="M571.6,256 L572.9,256 L593.9,235 L592.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u108"
+         inkscape:label="Hatch stroke"
+         d="M571.6,249 L572.9,249 L586.9,235 L585.6,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u109"
+         inkscape:label="Hatch stroke"
+         d="M571.6,242 L572.9,242 L579.9,235 L578.6,235 Z"
+         fill="#F0C78A" />
+      <text
+         id="u110"
+         inkscape:label="12"
+         xml:space="preserve"
+         x="629.2"
+         y="252.9"
+         text-anchor="middle"
+         fill="#854403"
+         font-family="Consolas"
+         font-size="13"
+         font-weight="700">12</text>
+    </g>
+    <g
+       id="u111"
+       inkscape:label="Compute gaps 2">
+      <rect
+         id="u112"
+         inkscape:label="Highlight fill"
+         x="917.2"
+         y="235"
+         width="115.2"
+         height="28"
+         rx="0"
+         fill="#FFF5E4" />
+      <path
+         id="u113"
+         inkscape:label="Hatch stroke"
+         d="M917.2,263 L918.5,263 L946.5,235 L945.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u114"
+         inkscape:label="Hatch stroke"
+         d="M924.2,263 L925.5,263 L953.5,235 L952.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u115"
+         inkscape:label="Hatch stroke"
+         d="M931.2,263 L932.5,263 L960.5,235 L959.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u116"
+         inkscape:label="Hatch stroke"
+         d="M938.2,263 L939.5,263 L967.5,235 L966.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u117"
+         inkscape:label="Hatch stroke"
+         d="M945.2,263 L946.5,263 L974.5,235 L973.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u118"
+         inkscape:label="Hatch stroke"
+         d="M952.2,263 L953.5,263 L981.5,235 L980.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u119"
+         inkscape:label="Hatch stroke"
+         d="M959.2,263 L960.5,263 L988.5,235 L987.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u120"
+         inkscape:label="Hatch stroke"
+         d="M966.2,263 L967.5,263 L995.5,235 L994.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u121"
+         inkscape:label="Hatch stroke"
+         d="M973.2,263 L974.5,263 L1002.5,235 L1001.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u122"
+         inkscape:label="Hatch stroke"
+         d="M980.2,263 L981.5,263 L1009.5,235 L1008.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u123"
+         inkscape:label="Hatch stroke"
+         d="M987.2,263 L988.5,263 L1016.5,235 L1015.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u124"
+         inkscape:label="Hatch stroke"
+         d="M994.2,263 L995.5,263 L1023.5,235 L1022.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u125"
+         inkscape:label="Hatch stroke"
+         d="M1001.2,263 L1002.5,263 L1030.5,235 L1029.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u126"
+         inkscape:label="Hatch stroke"
+         d="M1008.2,263 L1009.5,263 L1032.1,240.4 L1030.8,240.4 Z"
+         fill="#F0C78A" />
+      <path
+         id="u127"
+         inkscape:label="Hatch stroke"
+         d="M1015.2,263 L1016.5,263 L1032.1,247.4 L1030.8,247.4 Z"
+         fill="#F0C78A" />
+      <path
+         id="u128"
+         inkscape:label="Hatch stroke"
+         d="M1022.2,263 L1023.5,263 L1032.1,254.4 L1030.8,254.4 Z"
+         fill="#F0C78A" />
+      <path
+         id="u129"
+         inkscape:label="Hatch stroke"
+         d="M1029.2,263 L1030.5,263 L1032.1,261.4 L1030.8,261.4 Z"
+         fill="#F0C78A" />
+      <path
+         id="u130"
+         inkscape:label="Hatch stroke"
+         d="M917.2,256 L918.5,256 L939.5,235 L938.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u131"
+         inkscape:label="Hatch stroke"
+         d="M917.2,249 L918.5,249 L932.5,235 L931.2,235 Z"
+         fill="#F0C78A" />
+      <path
+         id="u132"
+         inkscape:label="Hatch stroke"
+         d="M917.2,242 L918.5,242 L925.5,235 L924.2,235 Z"
+         fill="#F0C78A" />
+      <text
+         id="u133"
+         inkscape:label="12"
+         xml:space="preserve"
+         x="974.8"
+         y="252.9"
+         text-anchor="middle"
+         fill="#854403"
+         font-family="Consolas"
+         font-size="13"
+         font-weight="700">12</text>
+    </g>
+    <g
+       id="u134"
+       inkscape:label="s0 · A, iteration 1, Load  [0, 12)">
+      <rect
+         id="u136"
+         inkscape:label="Event bar"
+         x="227"
+         y="185"
+         width="113.2"
+         height="28"
+         rx="3"
+         fill="#D1EBE5" />
+      <text
+         id="u137"
+         inkscape:label="in0"
+         xml:space="preserve"
+         x="283.6"
+         y="203.2"
+         text-anchor="middle"
+         fill="#235E56"
+         font-family="Consolas"
+         font-size="14"
+         font-weight="400">in0</text>
+    </g>
+    <g
+       id="u138"
+       inkscape:label="s1 · A, iteration 1, Compute  [12, 36)">
+      <rect
+         id="u140"
+         inkscape:label="Event bar"
+         x="342.2"
+         y="235"
+         width="228.4"
+         height="28"
+         rx="3"
+         fill="#DCE7FE" />
+      <text
+         id="u141"
+         inkscape:label="Compute 1"
+         xml:space="preserve"
+         x="456.4"
+         y="253.42"
+         text-anchor="middle"
+         fill="#244E95"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="400">Compute 1</text>
+    </g>
+    <g
+       id="u142"
+       inkscape:label="s2 · A, iteration 1, Store  [36, 42)">
+      <rect
+         id="u144"
+         inkscape:label="Event bar"
+         x="572.6"
+         y="285"
+         width="55.6"
+         height="28"
+         rx="3"
+         fill="#E4E8EF" />
+      <text
+         id="u145"
+         inkscape:label="out0"
+         xml:space="preserve"
+         x="600.4"
+         y="303.2"
+         text-anchor="middle"
+         fill="#4A576C"
+         font-family="Consolas"
+         font-size="14"
+         font-weight="400">out0</text>
+    </g>
+    <g
+       id="u146"
+       inkscape:label="s3 · A, iteration 2, Load  [36, 48)">
+      <rect
+         id="u148"
+         inkscape:label="Event bar"
+         x="572.6"
+         y="185"
+         width="113.2"
+         height="28"
+         rx="3"
+         fill="#D1EBE5" />
+      <text
+         id="u149"
+         inkscape:label="in0"
+         xml:space="preserve"
+         x="629.2"
+         y="203.2"
+         text-anchor="middle"
+         fill="#235E56"
+         font-family="Consolas"
+         font-size="14"
+         font-weight="400">in0</text>
+    </g>
+    <g
+       id="u150"
+       inkscape:label="s4 · A, iteration 2, Compute  [48, 72)">
+      <rect
+         id="u152"
+         inkscape:label="Matching event outline"
+         x="687.8"
+         y="235"
+         width="228.4"
+         height="28"
+         rx="3"
+         fill="#2457C6" />
+      <rect
+         id="u153"
+         inkscape:label="Event bar"
+         x="689.3"
+         y="236.5"
+         width="225.4"
+         height="25"
+         rx="3"
+         fill="#DCE7FE" />
+      <text
+         id="u154"
+         inkscape:label="Compute 2"
+         xml:space="preserve"
+         x="802"
+         y="253.42"
+         text-anchor="middle"
+         fill="#244E95"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="700">Compute 2</text>
+    </g>
+    <g
+       id="u155"
+       inkscape:label="s5 · A, iteration 2, Store  [72, 78)">
+      <rect
+         id="u157"
+         inkscape:label="Event bar"
+         x="918.2"
+         y="285"
+         width="55.6"
+         height="28"
+         rx="3"
+         fill="#E4E8EF" />
+      <text
+         id="u158"
+         inkscape:label="out1"
+         xml:space="preserve"
+         x="946"
+         y="303.2"
+         text-anchor="middle"
+         fill="#4A576C"
+         font-family="Consolas"
+         font-size="14"
+         font-weight="400">out1</text>
+    </g>
+    <g
+       id="u159"
+       inkscape:label="s6 · A, iteration 3, Load  [72, 84)">
+      <rect
+         id="u161"
+         inkscape:label="Event bar"
+         x="918.2"
+         y="185"
+         width="113.2"
+         height="28"
+         rx="3"
+         fill="#D1EBE5" />
+      <text
+         id="u162"
+         inkscape:label="in0"
+         xml:space="preserve"
+         x="974.8"
+         y="203.2"
+         text-anchor="middle"
+         fill="#235E56"
+         font-family="Consolas"
+         font-size="14"
+         font-weight="400">in0</text>
+    </g>
+    <g
+       id="u163"
+       inkscape:label="s7 · A, iteration 3, Compute  [84, 108)">
+      <rect
+         id="u165"
+         inkscape:label="Event bar"
+         x="1033.4"
+         y="235"
+         width="228.4"
+         height="28"
+         rx="3"
+         fill="#DCE7FE" />
+      <text
+         id="u166"
+         inkscape:label="Compute 3"
+         xml:space="preserve"
+         x="1147.6"
+         y="253.42"
+         text-anchor="middle"
+         fill="#244E95"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="400">Compute 3</text>
+    </g>
+    <g
+       id="u167"
+       inkscape:label="s8 · A, iteration 3, Store  [108, 114)">
+      <rect
+         id="u169"
+         inkscape:label="Event bar"
+         x="1263.8"
+         y="285"
+         width="55.6"
+         height="28"
+         rx="3"
+         fill="#E4E8EF" />
+      <text
+         id="u170"
+         inkscape:label="out0"
+         xml:space="preserve"
+         x="1291.6"
+         y="303.2"
+         text-anchor="middle"
+         fill="#4A576C"
+         font-family="Consolas"
+         font-size="14"
+         font-weight="400">out0</text>
+    </g>
+  </g>
+  <g
+     id="u171"
+     inkscape:label="05 · B Double buffer"
+     inkscape:groupmode="layer">
+    <g
+       id="u172"
+       inkscape:label="Run selector">
+      <rect
+         id="u174"
+         inkscape:label="Vertical rule"
+         x="48"
+         y="379"
+         width="2.5"
+         height="40"
+         rx="0"
+         fill="#2457C6" />
+      <text
+         id="u175"
+         inkscape:label="B"
+         xml:space="preserve"
+         x="59"
+         y="393.4"
+         text-anchor="start"
+         fill="#2457C6"
+         font-family="Consolas"
+         font-size="18"
+         font-weight="700">B</text>
+      <text
+         id="u176"
+         inkscape:label="Double buffer"
+         xml:space="preserve"
+         x="59"
+         y="414.42"
+         text-anchor="start"
+         fill="#192630"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="400">Double buffer</text>
+    </g>
+    <text
+       id="u177"
+       inkscape:label="MTE2"
+       xml:space="preserve"
+       x="207"
+       y="353.5"
+       text-anchor="end"
+       fill="#4D5C6E"
+       font-family="Consolas"
+       font-size="15"
+       font-weight="400">MTE2</text>
+    <text
+       id="u178"
+       inkscape:label="Vector"
+       xml:space="preserve"
+       x="207"
+       y="403.5"
+       text-anchor="end"
+       fill="#4D5C6E"
+       font-family="Consolas"
+       font-size="15"
+       font-weight="400">Vector</text>
+    <text
+       id="u179"
+       inkscape:label="MTE3"
+       xml:space="preserve"
+       x="207"
+       y="453.5"
+       text-anchor="end"
+       fill="#4D5C6E"
+       font-family="Consolas"
+       font-size="15"
+       font-weight="400">MTE3</text>
+    <g
+       id="u180"
+       inkscape:label="s0 · B, iteration 1, Load  [0, 12)">
+      <rect
+         id="u182"
+         inkscape:label="Event bar"
+         x="227"
+         y="335"
+         width="113.2"
+         height="28"
+         rx="3"
+         fill="#D1EBE5" />
+      <text
+         id="u183"
+         inkscape:label="in0"
+         xml:space="preserve"
+         x="283.6"
+         y="353.2"
+         text-anchor="middle"
+         fill="#235E56"
+         font-family="Consolas"
+         font-size="14"
+         font-weight="400">in0</text>
+    </g>
+    <g
+       id="u184"
+       inkscape:label="s1 · B, iteration 1, Compute  [12, 36)">
+      <rect
+         id="u186"
+         inkscape:label="Event bar"
+         x="342.2"
+         y="385"
+         width="228.4"
+         height="28"
+         rx="3"
+         fill="#DCE7FE" />
+      <text
+         id="u187"
+         inkscape:label="Compute 1"
+         xml:space="preserve"
+         x="456.4"
+         y="403.42"
+         text-anchor="middle"
+         fill="#244E95"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="400">Compute 1</text>
+    </g>
+    <g
+       id="u188"
+       inkscape:label="s2 · B, iteration 1, Store  [36, 42)">
+      <rect
+         id="u190"
+         inkscape:label="Event bar"
+         x="572.6"
+         y="435"
+         width="55.6"
+         height="28"
+         rx="3"
+         fill="#E4E8EF" />
+      <text
+         id="u191"
+         inkscape:label="out0"
+         xml:space="preserve"
+         x="600.4"
+         y="453.2"
+         text-anchor="middle"
+         fill="#4A576C"
+         font-family="Consolas"
+         font-size="14"
+         font-weight="400">out0</text>
+    </g>
+    <g
+       id="u192"
+       inkscape:label="s3 · B, iteration 2, Load  [24, 36)">
+      <rect
+         id="u194"
+         inkscape:label="Event bar"
+         x="457.4"
+         y="335"
+         width="113.2"
+         height="28"
+         rx="3"
+         fill="#D1EBE5" />
+      <text
+         id="u195"
+         inkscape:label="in1"
+         xml:space="preserve"
+         x="514"
+         y="353.2"
+         text-anchor="middle"
+         fill="#235E56"
+         font-family="Consolas"
+         font-size="14"
+         font-weight="400">in1</text>
+    </g>
+    <g
+       id="u196"
+       inkscape:label="s4 · B, iteration 2, Compute  [36, 60)">
+      <rect
+         id="u198"
+         inkscape:label="Event bar"
+         x="572.6"
+         y="385"
+         width="228.4"
+         height="28"
+         rx="3"
+         fill="#2457C6" />
+      <text
+         id="u199"
+         inkscape:label="Compute 2"
+         xml:space="preserve"
+         x="686.8"
+         y="403.42"
+         text-anchor="middle"
+         fill="#FFFFFF"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="700">Compute 2</text>
+    </g>
+    <g
+       id="u200"
+       inkscape:label="s5 · B, iteration 2, Store  [60, 66)">
+      <rect
+         id="u202"
+         inkscape:label="Event bar"
+         x="803"
+         y="435"
+         width="55.6"
+         height="28"
+         rx="3"
+         fill="#E4E8EF" />
+      <text
+         id="u203"
+         inkscape:label="out1"
+         xml:space="preserve"
+         x="830.8"
+         y="453.2"
+         text-anchor="middle"
+         fill="#4A576C"
+         font-family="Consolas"
+         font-size="14"
+         font-weight="400">out1</text>
+    </g>
+    <g
+       id="u204"
+       inkscape:label="s6 · B, iteration 3, Load  [48, 60)">
+      <rect
+         id="u206"
+         inkscape:label="Event bar"
+         x="687.8"
+         y="335"
+         width="113.2"
+         height="28"
+         rx="3"
+         fill="#D1EBE5" />
+      <text
+         id="u207"
+         inkscape:label="in0"
+         xml:space="preserve"
+         x="744.4"
+         y="353.2"
+         text-anchor="middle"
+         fill="#235E56"
+         font-family="Consolas"
+         font-size="14"
+         font-weight="400">in0</text>
+    </g>
+    <g
+       id="u208"
+       inkscape:label="s7 · B, iteration 3, Compute  [60, 84)">
+      <rect
+         id="u210"
+         inkscape:label="Event bar"
+         x="803"
+         y="385"
+         width="228.4"
+         height="28"
+         rx="3"
+         fill="#DCE7FE" />
+      <text
+         id="u211"
+         inkscape:label="Compute 3"
+         xml:space="preserve"
+         x="917.2"
+         y="403.42"
+         text-anchor="middle"
+         fill="#244E95"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="400">Compute 3</text>
+    </g>
+    <g
+       id="u212"
+       inkscape:label="s8 · B, iteration 3, Store  [84, 90)">
+      <rect
+         id="u214"
+         inkscape:label="Event bar"
+         x="1033.4"
+         y="435"
+         width="55.6"
+         height="28"
+         rx="3"
+         fill="#E4E8EF" />
+      <text
+         id="u215"
+         inkscape:label="out0"
+         xml:space="preserve"
+         x="1061.2"
+         y="453.2"
+         text-anchor="middle"
+         fill="#4A576C"
+         font-family="Consolas"
+         font-size="14"
+         font-weight="400">out0</text>
+    </g>
+  </g>
+  <g
+     id="u216"
+     inkscape:label="06 · Legend and totals"
+     inkscape:groupmode="layer">
+    <rect
+       id="u217"
+       inkscape:label="Swatch"
+       x="226"
+       y="498.5"
+       width="14"
+       height="10"
+       rx="2"
+       fill="#D1EBE5" />
+    <text
+       id="u218"
+       inkscape:label="Load"
+       xml:space="preserve"
+       x="247"
+       y="507.92"
+       text-anchor="start"
+       fill="#4D5C6E"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Load</text>
+    <rect
+       id="u219"
+       inkscape:label="Swatch"
+       x="312"
+       y="498.5"
+       width="14"
+       height="10"
+       rx="2"
+       fill="#DCE7FE" />
+    <text
+       id="u220"
+       inkscape:label="Compute"
+       xml:space="preserve"
+       x="333"
+       y="507.92"
+       text-anchor="start"
+       fill="#4D5C6E"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Compute</text>
+    <rect
+       id="u221"
+       inkscape:label="Swatch"
+       x="425"
+       y="498.5"
+       width="14"
+       height="10"
+       rx="2"
+       fill="#E4E8EF" />
+    <text
+       id="u222"
+       inkscape:label="Store"
+       xml:space="preserve"
+       x="446"
+       y="507.92"
+       text-anchor="start"
+       fill="#4D5C6E"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Store</text>
+    <rect
+       id="u223"
+       inkscape:label="Highlight fill"
+       x="513"
+       y="498.5"
+       width="14"
+       height="10"
+       rx="0"
+       fill="#FFF5E4" />
+    <path
+       id="u224"
+       inkscape:label="Hatch stroke"
+       d="M513,508.5 L514.3,508.5 L524.3,498.5 L523,498.5 Z"
+       fill="#F0C78A" />
+    <path
+       id="u225"
+       inkscape:label="Hatch stroke"
+       d="M520,508.5 L521.3,508.5 L526.7,503.1 L525.4,503.1 Z"
+       fill="#F0C78A" />
+    <path
+       id="u226"
+       inkscape:label="Hatch stroke"
+       d="M513,501.5 L514.3,501.5 L517.3,498.5 L516,498.5 Z"
+       fill="#F0C78A" />
+    <text
+       id="u227"
+       inkscape:label="Compute gaps"
+       xml:space="preserve"
+       x="534"
+       y="507.92"
+       text-anchor="start"
+       fill="#4D5C6E"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Compute gaps</text>
+    <text
+       id="u228"
+       inkscape:label="A   24     /     B   0  cycles"
+       xml:space="preserve"
+       x="1392"
+       y="507.92"
+       text-anchor="end"
+       fill="#4D5C6E"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">A   24     /     B   0  cycles</text>
+    <rect
+       id="u229"
+       inkscape:label="Horizontal rule"
+       x="48"
+       y="533"
+       width="1344"
+       height="1"
+       rx="0"
+       fill="#DBE1E7" />
+  </g>
+  <rect
+     id="u230"
+     inkscape:label="Vertical rule"
+     x="759"
+     y="557"
+     width="1"
+     height="244"
+     rx="0"
+     fill="#DBE1E7" />
+  <g
+     id="u231"
+     inkscape:label="07 · Event and dependencies"
+     inkscape:groupmode="layer">
+    <text
+       id="u232"
+       inkscape:label="Event details"
+       xml:space="preserve"
+       x="48"
+       y="571.44"
+       text-anchor="start"
+       fill="#192630"
+       font-family="Segoe UI"
+       font-size="16"
+       font-weight="700">Event details</text>
+    <text
+       id="u233"
+       inkscape:label="B  /  Iteration 2"
+       xml:space="preserve"
+       x="167"
+       y="570.42"
+       text-anchor="start"
+       fill="#4D5C6E"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">B  /  Iteration 2</text>
+    <text
+       id="u234"
+       inkscape:label="B / s4"
+       xml:space="preserve"
+       x="721"
+       y="570.2"
+       text-anchor="end"
+       fill="#4D5C6E"
+       font-family="Consolas"
+       font-size="14"
+       font-weight="400">B / s4</text>
+    <text
+       id="u235"
+       inkscape:label="Task"
+       xml:space="preserve"
+       x="58"
+       y="616.42"
+       text-anchor="start"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Task</text>
+    <text
+       id="u236"
+       inkscape:label="Slot"
+       xml:space="preserve"
+       x="212.885"
+       y="616.42"
+       text-anchor="start"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Slot</text>
+    <text
+       id="u237"
+       inkscape:label="Start"
+       xml:space="preserve"
+       x="364.31"
+       y="616.42"
+       text-anchor="end"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Start</text>
+    <text
+       id="u238"
+       inkscape:label="End"
+       xml:space="preserve"
+       x="458.53"
+       y="616.42"
+       text-anchor="end"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">End</text>
+    <text
+       id="u239"
+       inkscape:label="Duration"
+       xml:space="preserve"
+       x="569.575"
+       y="616.42"
+       text-anchor="end"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Duration</text>
+    <text
+       id="u240"
+       inkscape:label="Predecessors"
+       xml:space="preserve"
+       x="712"
+       y="616.42"
+       text-anchor="end"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Predecessors</text>
+    <rect
+       id="u241"
+       inkscape:label="Horizontal rule"
+       x="48"
+       y="628"
+       width="673"
+       height="1"
+       rx="0"
+       fill="#DBE1E7" />
+    <g
+       id="u242"
+       inkscape:label="Iteration 2 · Load">
+      <text
+         id="u244"
+         inkscape:label="Load"
+         xml:space="preserve"
+         x="58"
+         y="652.92"
+         text-anchor="start"
+         fill="#192630"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="400">Load</text>
+      <text
+         id="u245"
+         inkscape:label="in1"
+         xml:space="preserve"
+         x="212.885"
+         y="653"
+         text-anchor="start"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">in1</text>
+      <text
+         id="u246"
+         inkscape:label="24"
+         xml:space="preserve"
+         x="364.31"
+         y="653"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">24</text>
+      <text
+         id="u247"
+         inkscape:label="36"
+         xml:space="preserve"
+         x="458.53"
+         y="653"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">36</text>
+      <text
+         id="u248"
+         inkscape:label="12"
+         xml:space="preserve"
+         x="569.575"
+         y="653"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">12</text>
+      <text
+         id="u249"
+         inkscape:label="–"
+         xml:space="preserve"
+         x="712"
+         y="653"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">–</text>
+      <rect
+         id="u250"
+         inkscape:label="Horizontal rule"
+         x="48"
+         y="667"
+         width="673"
+         height="1"
+         rx="0"
+         fill="#E8EDF2" />
+    </g>
+    <g
+       id="u251"
+       inkscape:label="Iteration 2 · Compute">
+      <rect
+         id="u253"
+         inkscape:label="Selected task"
+         x="48"
+         y="668"
+         width="673"
+         height="39"
+         rx="0"
+         fill="#F0F5FF" />
+      <rect
+         id="u254"
+         inkscape:label="Vertical rule"
+         x="48"
+         y="668"
+         width="2"
+         height="39"
+         rx="0"
+         fill="#2457C6" />
+      <text
+         id="u255"
+         inkscape:label="Compute"
+         xml:space="preserve"
+         x="58"
+         y="691.92"
+         text-anchor="start"
+         fill="#2457C6"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="700">Compute</text>
+      <text
+         id="u256"
+         inkscape:label="–"
+         xml:space="preserve"
+         x="212.885"
+         y="692"
+         text-anchor="start"
+         fill="#2457C6"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">–</text>
+      <text
+         id="u257"
+         inkscape:label="36"
+         xml:space="preserve"
+         x="364.31"
+         y="692"
+         text-anchor="end"
+         fill="#2457C6"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">36</text>
+      <text
+         id="u258"
+         inkscape:label="60"
+         xml:space="preserve"
+         x="458.53"
+         y="692"
+         text-anchor="end"
+         fill="#2457C6"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">60</text>
+      <text
+         id="u259"
+         inkscape:label="24"
+         xml:space="preserve"
+         x="569.575"
+         y="692"
+         text-anchor="end"
+         fill="#2457C6"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">24</text>
+      <text
+         id="u260"
+         inkscape:label="s3"
+         xml:space="preserve"
+         x="712"
+         y="692"
+         text-anchor="end"
+         fill="#2457C6"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">s3</text>
+    </g>
+    <g
+       id="u261"
+       inkscape:label="Iteration 2 · Store">
+      <text
+         id="u263"
+         inkscape:label="Store"
+         xml:space="preserve"
+         x="58"
+         y="730.92"
+         text-anchor="start"
+         fill="#192630"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="400">Store</text>
+      <text
+         id="u264"
+         inkscape:label="out1"
+         xml:space="preserve"
+         x="212.885"
+         y="731"
+         text-anchor="start"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">out1</text>
+      <text
+         id="u265"
+         inkscape:label="60"
+         xml:space="preserve"
+         x="364.31"
+         y="731"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">60</text>
+      <text
+         id="u266"
+         inkscape:label="66"
+         xml:space="preserve"
+         x="458.53"
+         y="731"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">66</text>
+      <text
+         id="u267"
+         inkscape:label="6"
+         xml:space="preserve"
+         x="569.575"
+         y="731"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">6</text>
+      <text
+         id="u268"
+         inkscape:label="s4"
+         xml:space="preserve"
+         x="712"
+         y="731"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">s4</text>
+      <rect
+         id="u269"
+         inkscape:label="Horizontal rule"
+         x="48"
+         y="745"
+         width="673"
+         height="1"
+         rx="0"
+         fill="#E8EDF2" />
+    </g>
+    <text
+       id="u270"
+       inkscape:label="Prev. compute end"
+       xml:space="preserve"
+       x="51"
+       y="784.42"
+       text-anchor="start"
+       fill="#4D5C6E"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Prev. compute end</text>
+    <text
+       id="u271"
+       inkscape:label="36"
+       xml:space="preserve"
+       x="248.333"
+       y="784.5"
+       text-anchor="end"
+       fill="#192630"
+       font-family="Consolas"
+       font-size="15"
+       font-weight="700">36</text>
+    <rect
+       id="u272"
+       inkscape:label="Vertical rule"
+       x="263.333"
+       y="772"
+       width="1"
+       height="16"
+       rx="0"
+       fill="#DBE1E7" />
+    <text
+       id="u273"
+       inkscape:label="Input ready"
+       xml:space="preserve"
+       x="275.333"
+       y="784.42"
+       text-anchor="start"
+       fill="#4D5C6E"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Input ready</text>
+    <text
+       id="u274"
+       inkscape:label="36"
+       xml:space="preserve"
+       x="472.667"
+       y="784.5"
+       text-anchor="end"
+       fill="#192630"
+       font-family="Consolas"
+       font-size="15"
+       font-weight="700">36</text>
+    <rect
+       id="u275"
+       inkscape:label="Vertical rule"
+       x="487.667"
+       y="772"
+       width="1"
+       height="16"
+       rx="0"
+       fill="#DBE1E7" />
+    <text
+       id="u276"
+       inkscape:label="Compute gap"
+       xml:space="preserve"
+       x="499.667"
+       y="784.42"
+       text-anchor="start"
+       fill="#4D5C6E"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Compute gap</text>
+    <text
+       id="u277"
+       inkscape:label="0"
+       xml:space="preserve"
+       x="697"
+       y="784.5"
+       text-anchor="end"
+       fill="#192630"
+       font-family="Consolas"
+       font-size="15"
+       font-weight="700">0</text>
+  </g>
+  <g
+     id="u278"
+     inkscape:label="08 · Full window metrics"
+     inkscape:groupmode="layer">
+    <text
+       id="u279"
+       inkscape:label="Run summary"
+       xml:space="preserve"
+       x="797"
+       y="571.44"
+       text-anchor="start"
+       fill="#192630"
+       font-family="Segoe UI"
+       font-size="16"
+       font-weight="700">Run summary</text>
+    <text
+       id="u280"
+       inkscape:label="Window   [0, 120) cycles"
+       xml:space="preserve"
+       x="1392"
+       y="570.42"
+       text-anchor="end"
+       fill="#4D5C6E"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Window   [0, 120) cycles</text>
+    <text
+       id="u281"
+       inkscape:label="Metric"
+       xml:space="preserve"
+       x="799"
+       y="616.42"
+       text-anchor="start"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">Metric</text>
+    <text
+       id="u282"
+       inkscape:label="A   Single buffer"
+       xml:space="preserve"
+       x="1094.5"
+       y="616.42"
+       text-anchor="end"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">A   Single buffer</text>
+    <text
+       id="u283"
+       inkscape:label="B   Double buffer"
+       xml:space="preserve"
+       x="1223.02"
+       y="616.42"
+       text-anchor="end"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">B   Double buffer</text>
+    <text
+       id="u284"
+       inkscape:label="B − A"
+       xml:space="preserve"
+       x="1388"
+       y="616.42"
+       text-anchor="end"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="13"
+       font-weight="400">B − A</text>
+    <rect
+       id="u285"
+       inkscape:label="Horizontal rule"
+       x="797"
+       y="628"
+       width="595"
+       height="1"
+       rx="0"
+       fill="#DBE1E7" />
+    <g
+       id="u286"
+       inkscape:label="Trace span">
+      <text
+         id="u287"
+         inkscape:label="Trace span"
+         xml:space="preserve"
+         x="799"
+         y="647.92"
+         text-anchor="start"
+         fill="#192630"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="400">Trace span</text>
+      <text
+         id="u288"
+         inkscape:label="114"
+         xml:space="preserve"
+         x="1094.5"
+         y="648"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">114</text>
+      <text
+         id="u289"
+         inkscape:label="90"
+         xml:space="preserve"
+         x="1223.02"
+         y="648"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">90</text>
+      <text
+         id="u290"
+         inkscape:label="−24"
+         xml:space="preserve"
+         x="1388"
+         y="648"
+         text-anchor="end"
+         fill="#4D5C6E"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">−24</text>
+      <rect
+         id="u291"
+         inkscape:label="Horizontal rule"
+         x="797"
+         y="657.5"
+         width="595"
+         height="1"
+         rx="0"
+         fill="#E8EDF2" />
+    </g>
+    <g
+       id="u292"
+       inkscape:label="Initiation interval (II)">
+      <text
+         id="u293"
+         inkscape:label="Initiation interval (II)"
+         xml:space="preserve"
+         x="799"
+         y="676.92"
+         text-anchor="start"
+         fill="#192630"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="400">Initiation interval (II)</text>
+      <text
+         id="u294"
+         inkscape:label="36"
+         xml:space="preserve"
+         x="1094.5"
+         y="677"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">36</text>
+      <text
+         id="u295"
+         inkscape:label="24"
+         xml:space="preserve"
+         x="1223.02"
+         y="677"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">24</text>
+      <text
+         id="u296"
+         inkscape:label="−12"
+         xml:space="preserve"
+         x="1388"
+         y="677"
+         text-anchor="end"
+         fill="#4D5C6E"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">−12</text>
+      <rect
+         id="u297"
+         inkscape:label="Horizontal rule"
+         x="797"
+         y="686.5"
+         width="595"
+         height="1"
+         rx="0"
+         fill="#E8EDF2" />
+    </g>
+    <g
+       id="u298"
+       inkscape:label="Active compute">
+      <text
+         id="u299"
+         inkscape:label="Active compute"
+         xml:space="preserve"
+         x="799"
+         y="705.92"
+         text-anchor="start"
+         fill="#192630"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="400">Active compute</text>
+      <text
+         id="u300"
+         inkscape:label="72"
+         xml:space="preserve"
+         x="1094.5"
+         y="706"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">72</text>
+      <text
+         id="u301"
+         inkscape:label="72"
+         xml:space="preserve"
+         x="1223.02"
+         y="706"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">72</text>
+      <text
+         id="u302"
+         inkscape:label="0"
+         xml:space="preserve"
+         x="1388"
+         y="706"
+         text-anchor="end"
+         fill="#4D5C6E"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">0</text>
+      <rect
+         id="u303"
+         inkscape:label="Horizontal rule"
+         x="797"
+         y="715.5"
+         width="595"
+         height="1"
+         rx="0"
+         fill="#E8EDF2" />
+    </g>
+    <g
+       id="u304"
+       inkscape:label="Compute gaps">
+      <text
+         id="u306"
+         inkscape:label="Compute gaps"
+         xml:space="preserve"
+         x="799"
+         y="734.92"
+         text-anchor="start"
+         fill="#2457C6"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="700">Compute gaps</text>
+      <text
+         id="u307"
+         inkscape:label="24"
+         xml:space="preserve"
+         x="1094.5"
+         y="735"
+         text-anchor="end"
+         fill="#2457C6"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="700">24</text>
+      <text
+         id="u308"
+         inkscape:label="0"
+         xml:space="preserve"
+         x="1223.02"
+         y="735"
+         text-anchor="end"
+         fill="#2457C6"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="700">0</text>
+      <text
+         id="u309"
+         inkscape:label="−24"
+         xml:space="preserve"
+         x="1388"
+         y="735"
+         text-anchor="end"
+         fill="#2457C6"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="700">−24</text>
+      <rect
+         id="u310"
+         inkscape:label="Horizontal rule"
+         x="797"
+         y="744.5"
+         width="595"
+         height="1"
+         rx="0"
+         fill="#E8EDF2" />
+    </g>
+    <g
+       id="u311"
+       inkscape:label="Load overlap">
+      <text
+         id="u313"
+         inkscape:label="Load overlap"
+         xml:space="preserve"
+         x="799"
+         y="763.92"
+         text-anchor="start"
+         fill="#192630"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="400">Load overlap</text>
+      <text
+         id="u314"
+         inkscape:label="0"
+         xml:space="preserve"
+         x="1094.5"
+         y="764"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">0</text>
+      <text
+         id="u315"
+         inkscape:label="24"
+         xml:space="preserve"
+         x="1223.02"
+         y="764"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">24</text>
+      <text
+         id="u316"
+         inkscape:label="+24"
+         xml:space="preserve"
+         x="1388"
+         y="764"
+         text-anchor="end"
+         fill="#4D5C6E"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">+24</text>
+      <rect
+         id="u317"
+         inkscape:label="Horizontal rule"
+         x="797"
+         y="773.5"
+         width="595"
+         height="1"
+         rx="0"
+         fill="#E8EDF2" />
+    </g>
+    <g
+       id="u318"
+       inkscape:label="Load coverage">
+      <text
+         id="u319"
+         inkscape:label="Load coverage"
+         xml:space="preserve"
+         x="799"
+         y="792.92"
+         text-anchor="start"
+         fill="#192630"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="400">Load coverage</text>
+      <text
+         id="u320"
+         inkscape:label="0%"
+         xml:space="preserve"
+         x="1094.5"
+         y="793"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">0%</text>
+      <text
+         id="u321"
+         inkscape:label="66.7%"
+         xml:space="preserve"
+         x="1223.02"
+         y="793"
+         text-anchor="end"
+         fill="#192630"
+         font-family="Consolas"
+         font-size="15"
+         font-weight="400">66.7%</text>
+      <text
+         id="u322"
+         inkscape:label="+66.7 pp"
+         xml:space="preserve"
+         x="1388"
+         y="792.92"
+         text-anchor="end"
+         fill="#4D5C6E"
+         font-family="Segoe UI"
+         font-size="13"
+         font-weight="400">+66.7 pp</text>
+    </g>
+  </g>
+  <g
+     id="u323"
+     inkscape:label="09 · Source and shortcuts"
+     inkscape:groupmode="layer">
+    <rect
+       id="u324"
+       inkscape:label="Horizontal rule"
+       x="48"
+       y="825"
+       width="1344"
+       height="1"
+       rx="0"
+       fill="#DBE1E7" />
+    <text
+       id="u325"
+       inkscape:label="Synthetic data   ·   Only the input buffer count differs   ·   pp = percentage points"
+       xml:space="preserve"
+       x="48"
+       y="853.08"
+       text-anchor="start"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="12"
+       font-weight="400">Synthetic data   ·   Only the input buffer count differs   ·   pp = percentage points</text>
+    <text
+       id="u326"
+       inkscape:label="←  →   Iteration          ↑  ↓   Task          A  /  B   Run"
+       xml:space="preserve"
+       x="1392"
+       y="853.08"
+       text-anchor="end"
+       fill="#5B697A"
+       font-family="Segoe UI"
+       font-size="12"
+       font-weight="400">←  →   Iteration          ↑  ↓   Task          A  /  B   Run</text>
+  </g>
+</svg>

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Pipeline comparison · row_gain</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#192630;background:#fff;font-family:"Segoe UI",Arial,sans-serif}
+main{max-width:1600px;min-width:320px;margin:auto}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:"Segoe UI",Arial,sans-serif;white-space:pre}
+svg text[font-family=Consolas]{font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+[data-act]{cursor:pointer;touch-action:manipulation;user-select:none;outline:none}
+[data-act]:focus-visible{outline:2px solid #2457C6;outline-offset:1px}
+[data-act]:hover>rect[fill="transparent"]{fill:rgba(36,87,198,.055)}
+[data-act]:hover>rect[rx="3"]{stroke:#192630;stroke-width:1}
+[data-act]:hover>text{font-weight:bold}
+.a11y{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media print{main{width:1440px;zoom:65%}@page{size:landscape;margin:10mm}}
+</style>
+</head>
+<body>
+<h1 class="a11y">Pipeline comparison for row_gain, synthetic data</h1>
+<p class="a11y">Use Left and Right to select an iteration, Up and Down to select a task, and A or B to switch runs. Use Tab to move through controls and Enter or Space to activate them.</p>
+<div class="a11y" id="now" role="status" aria-atomic="true"></div>
+<main id="viewer"></main>
+<script type="application/json" id="sample">{"format":"kernel-pipeline/0.1","workload":{"kernel":"row_gain","shape":[3,1024],"dtype":"float16","logicalInput":"synthetic-rows-01","iterations":3,"variable":"input_slots"},"runs":[{"id":"A","variant":"Single buffer","evidence":"synthetic","grain":"task","producer":"design-example-0.1","build":"illustration-1","conditions":{"target":"abstract","runtime":"no-device","launch":"example-1","coreGroup":"g0","context":"fixed-output-slots-2","setting":"1"},"clock":{"unit":"cycle","domain":"illustration","window":[0,120]},"coverage":{"state":"complete","warnings":[]},"loopII":36,"events":[{"id":"load-0","core":"aiv0","pipe":"MTE2","step":"load","iteration":0,"begin":0,"end":12,"slot":"in0","record":"s0"},{"id":"compute-0","core":"aiv0","pipe":"Vector","step":"compute","iteration":0,"begin":12,"end":36,"record":"s1"},{"id":"store-0","core":"aiv0","pipe":"MTE3","step":"store","iteration":0,"begin":36,"end":42,"slot":"out0","record":"s2"},{"id":"load-1","core":"aiv0","pipe":"MTE2","step":"load","iteration":1,"begin":36,"end":48,"slot":"in0","record":"s3"},{"id":"compute-1","core":"aiv0","pipe":"Vector","step":"compute","iteration":1,"begin":48,"end":72,"record":"s4"},{"id":"store-1","core":"aiv0","pipe":"MTE3","step":"store","iteration":1,"begin":72,"end":78,"slot":"out1","record":"s5"},{"id":"load-2","core":"aiv0","pipe":"MTE2","step":"load","iteration":2,"begin":72,"end":84,"slot":"in0","record":"s6"},{"id":"compute-2","core":"aiv0","pipe":"Vector","step":"compute","iteration":2,"begin":84,"end":108,"record":"s7"},{"id":"store-2","core":"aiv0","pipe":"MTE3","step":"store","iteration":2,"begin":108,"end":114,"slot":"out0","record":"s8"}],"edges":[{"from":"load-0","to":"compute-0","kind":"ready","basis":"declared"},{"from":"compute-0","to":"store-0","kind":"ready","basis":"declared"},{"from":"load-1","to":"compute-1","kind":"ready","basis":"declared"},{"from":"compute-1","to":"store-1","kind":"ready","basis":"declared"},{"from":"compute-0","to":"load-1","kind":"reuse","basis":"declared"},{"from":"load-2","to":"compute-2","kind":"ready","basis":"declared"},{"from":"compute-2","to":"store-2","kind":"ready","basis":"declared"},{"from":"compute-1","to":"load-2","kind":"reuse","basis":"declared"},{"from":"store-0","to":"compute-2","kind":"reuse","basis":"declared"}]},{"id":"B","variant":"Double buffer","evidence":"synthetic","grain":"task","producer":"design-example-0.1","build":"illustration-2","conditions":{"target":"abstract","runtime":"no-device","launch":"example-2","coreGroup":"g0","context":"fixed-output-slots-2","setting":"2"},"clock":{"unit":"cycle","domain":"illustration","window":[0,120]},"coverage":{"state":"complete","warnings":[]},"loopII":24,"events":[{"id":"load-0","core":"aiv0","pipe":"MTE2","step":"load","iteration":0,"begin":0,"end":12,"slot":"in0","record":"s0"},{"id":"compute-0","core":"aiv0","pipe":"Vector","step":"compute","iteration":0,"begin":12,"end":36,"record":"s1"},{"id":"store-0","core":"aiv0","pipe":"MTE3","step":"store","iteration":0,"begin":36,"end":42,"slot":"out0","record":"s2"},{"id":"load-1","core":"aiv0","pipe":"MTE2","step":"load","iteration":1,"begin":24,"end":36,"slot":"in1","record":"s3"},{"id":"compute-1","core":"aiv0","pipe":"Vector","step":"compute","iteration":1,"begin":36,"end":60,"record":"s4"},{"id":"store-1","core":"aiv0","pipe":"MTE3","step":"store","iteration":1,"begin":60,"end":66,"slot":"out1","record":"s5"},{"id":"load-2","core":"aiv0","pipe":"MTE2","step":"load","iteration":2,"begin":48,"end":60,"slot":"in0","record":"s6"},{"id":"compute-2","core":"aiv0","pipe":"Vector","step":"compute","iteration":2,"begin":60,"end":84,"record":"s7"},{"id":"store-2","core":"aiv0","pipe":"MTE3","step":"store","iteration":2,"begin":84,"end":90,"slot":"out0","record":"s8"}],"edges":[{"from":"load-0","to":"compute-0","kind":"ready","basis":"declared"},{"from":"compute-0","to":"store-0","kind":"ready","basis":"declared"},{"from":"load-1","to":"compute-1","kind":"ready","basis":"declared"},{"from":"compute-1","to":"store-1","kind":"ready","basis":"declared"},{"from":"load-2","to":"compute-2","kind":"ready","basis":"declared"},{"from":"compute-2","to":"store-2","kind":"ready","basis":"declared"},{"from":"compute-0","to":"load-2","kind":"reuse","basis":"declared"},{"from":"store-0","to":"compute-2","kind":"reuse","basis":"declared"}]}]}</script>
+<script>
+const ink='#192630',secondary='#4D5C6E',quiet='#5B697A',rule='#DBE1E7',light='#E8EDF2',blue='#2457C6',white='#FFFFFF';
+const face='Segoe UI',fixed='Consolas';
+const tone={load:['#D1EBE5','#235E56','#147563'],compute:['#DCE7FE','#244E95',blue],store:['#E4E8EF','#4A576C','#46586F']};
+const steps=['load','compute','store'],descs=['Load','Compute','Store'];
+const ops=['MTE2','Vector','MTE3'];
+const defaultState={v:'B',i:1,k:'compute',m:'gap'};
+function intervalStats(run) {
+ const spans=kind=>run.events.filter(e=>e.step===kind).map(e=>[e.begin,e.end]).sort((a,b)=>a[0]-b[0]).reduce((acc,r)=>{
+  if(acc.length&&acc.at(-1)[1]>=r[0])acc.at(-1)[1]=Math.max(r[1],acc.at(-1)[1]);else acc.push([...r]);return acc;
+ },[]);
+ const R=spans('load'),C=spans('compute');
+ const holes=C.slice(1).map(([v],i)=>[C[i][1],v]).filter(x=>x[1]>x[0]);
+ const overlap=R.flatMap(([l,r])=>C.map(([x,y])=>[Math.max(x,l),Math.min(y,r)]).filter(([a,b])=>b>a));
+ const duration=arr=>arr.reduce((s,[x,y])=>s+y-x,0);
+ return {gap:duration(holes),overlap:duration(overlap),holes,blocks:overlap,
+ span:Math.max(...run.events.map(e=>e.end))-Math.min(...run.events.map(e=>e.begin)),
+ ii:run.loopII,active:duration(C),ratio:100*duration(overlap)/duration(R)};
+}
+function createBoard(sample,state,width) {
+ const {v,i,k,m}=state,wide=width>=950,phone=width<620,tiny=width<370,mid=width>=620&&!wide;
+ const W=width,P=phone?14:mid?24:W>=1240?48:32,X=phone?P+53:mid?P+162:P+178,R=W-P,
+  T=R-(phone?9:14),pw=T-X,px=t=>X+pw*t/120;
+ const head=phone?48:60,toolbar=phone?104:132,top=toolbar+(phone?32:42),
+ laneH=phone?39:mid?44:50,strip=phone?32:0,rh=laneH*3+strip,chartEnd=top+rh*2,legendEnd=chartEnd+(phone?40:59);
+ const split=wide?Math.round(W*.527):0,colGap=W>=1240?38:24,leftEnd=wide?split-colGap:R,rightStart=wide?split+colGap:P;
+ const detailY=legendEnd,summaryY=wide?detailY:detailY+(phone?243:274),end=summaryY+(phone?254:292),H=end+(phone?40:48);
+ const stats=sample.runs.map(intervalStats),run=sample.runs.find(r=>r.id===v);
+ const get=(s,n=i)=>run.events.find(e=>e.step===s&&e.iteration===n);
+ const current=get(k),load=get('load'),compute=get('compute'),prev=get('compute',i-1);
+ const bands=m==='gap'?'Compute gaps':'Load overlap';
+ const root={name:'Artboard',kind:'group',W,H,items:[]};let layer=root;
+ function group(name,fn,action,label,pressed){
+  const before=layer;layer={kind:'group',name,items:[],action,label,pressed};before.items.push(layer);fn();layer=before;
+ }
+ function rect(x,y,w,h,fill,r=0,name='Fill'){
+  if(w>0&&h>0)layer.items.push({kind:'rect',x,y,w,h,fill,r,name});
+ }
+ function hline(x,x2,y,c=rule,t=1){rect(x,y,x2-x,t,c,0,'Horizontal rule')}
+ function vline(x,y,y2,c=rule,t=1){rect(x,y,t,y2-y,c,0,'Vertical rule')}
+ function txt(x,y,str,size=14,color=ink,weight=400,align='start',mono=false){
+  layer.items.push({kind:'text',x,y,str:String(str),size,color,weight,align,font:mono?fixed:face,name:String(str)});
+ }
+ const mono=(x,y,s,size=14,c=ink,b=false,a='start')=>txt(x,y,s,size,c,b?700:400,a,true);
+ const middle=(x,y,s,size=14,c=ink,b=false)=>txt(x,y,s,size,c,b?700:400,'middle');
+ const hit=(x,y,w,h)=>layer.items.push({kind:'hit',x,y,w,h});
+ function slash(x,y,w,h,c){layer.items.push({kind:'path',pts:[[x,y+h],[x+1.3,y+h],[x+w+1.3,y],[x+w,y]],fill:c,name:'Hatch stroke'})}
+ function hatch(x,y,w,h,hot){
+  rect(x,y,w,h,hot?'#FFF5E4':'#F0F6FF',0,'Highlight fill');
+  for(let n=0;n<w-2;n+=7){const u=Math.min(w-1.6-n,h);if(u>1)slash(x+n,y+h-u,u,u,hot?'#F0C78A':'#99B5E5')}
+  for(let n=7;n<h;n+=7){const u=Math.min(w-1.6,h-n);if(u>1)slash(x,y+h-n-u,u,u,hot?'#F0C78A':'#99B5E5')}
+ }
+ const choose=(x,y,n,width,label,a,active)=>{
+  group(label,()=>{hit(x,y,width,34);middle(x+width/2,y+15,n,phone?12:14,active?blue:secondary,active);
+   if(active)hline(x,x+width,y+32,blue,2)},a,label,active);
+ };
+ group('00 · Canvas',()=>rect(0,0,W,H,white,0,'White background'));
+ group('01 · Kernel and data source',()=>{
+  const cy=head/2;
+  group('Pipeline mark',()=>{
+   rect(P,cy-9,15,4,ink,1);rect(P+6,cy-2,17,4,blue,1);rect(P,cy+5,10,4,ink,1);
+  });
+  txt(P+33,cy,phone?'Pipelines':'Pipeline comparison',phone?15:17,ink,700);
+  vline(P+(phone?113:224),cy-9,cy+9);
+  mono(P+(phone?125:245),cy,'row_gain',phone?15:18,ink,true);
+  if(!phone){mono(P+(mid?335:344),cy,'3 × 1024',15,secondary);mono(P+(mid?414:433),cy,'FP16',15,secondary)}
+  if(wide){mono(R-150,cy,'AIV0',14,secondary,false,'end');vline(R-128,cy-8,cy+8)}
+  txt(R,cy,phone?'Synthetic':'Synthetic data',phone?12:13,quiet,400,'end');
+  rect(R-(phone?63:101),cy-3,6,6,'#8997A5',1,'Sample indicator');
+  hline(0,W,head);
+ });
+ group('02 · Timeline controls',()=>{
+  const cy=head+(phone?28:36);
+  if(!phone)txt(P,cy,'Timeline',18,ink,700);
+  const a=phone?P:P+111,b=phone?(tiny?49:86):105;
+  choose(a,cy-15,tiny?'Gaps':'Compute gaps',b,'Compute gaps','mode.gap',m==='gap');
+  choose(a+b+(phone?10:17),cy-15,tiny?'Overlap':'Load overlap',tiny?63:b,'Load overlap','mode.overlap',m==='overlap');
+  const tw=phone?29:34;
+  txt(R-tw*3-(phone?9:17),cy,'Iteration',phone?12:13,quiet,400,'end');
+  for(let n=0;n<3;n++)group('Iteration '+(n+1),()=>{
+   const q=R-(3-n)*tw;
+   hit(q,cy-17,tw,34);
+   if(i===n)rect(q+1,cy-14,tw-2,28,'#E8EFFF',4,'Active iteration');
+   mono(q+tw/2,cy,n+1,15,i===n?blue:secondary,i===n,'middle');
+  },'round.'+n,'Iteration '+(n+1),i===n);
+ });
+ group('03 · Axis and grid',()=>{
+  hline(P,R,toolbar);
+  txt(P,top-(phone?15:21),phone?'Cycles':'Time (cycles)',phone?11:13,quiet);
+  for(let n=0;n<=20;n++){
+   const x=px(n*6);
+   if(n%2===0){
+    if(!phone||n%4===0)mono(x,top-(phone?15:21),n*6,phone?11:14,quiet,false,'middle');
+    vline(x,top-5,chartEnd,'#E3E8EE');
+   }else if(!phone)vline(x,top-3,top,'#D6DEE5');
+  }
+  for(const z of [0,1,2])hline(P,R,top+z*rh);
+  for(let z=0;z<2;z++){
+   const y=top+z*rh+strip;
+   for(let j=1;j<=2;j++)hline(phone?P:X-76,R,y+j*laneH,'#F0F2F5');
+  }
+ });
+ for(const [j,r] of sample.runs.entries()){
+  const y=top+j*rh,rail=y+strip,sel=r.id===v;
+  group('0'+(4+j)+' · '+r.id+' '+r.variant,()=>{
+   group('Run selector',()=>{
+    const cy=phone?y+16:rail+laneH*1.5;
+    if(phone){rect(P,y+1,R-P,30,'#F7F9FB',0,'Run header');hit(P,y+1,R-P,30)}
+    else hit(P-3,y+1,mid?98:103,rh-2);
+    if(sel)vline(P,cy-(phone?7:20),cy+(phone?7:20),blue,2.5);
+    mono(P+11,cy-(phone?0:11),r.id,phone?14:18,sel?blue:ink,true);
+    txt(P+(phone?30:11),cy+(phone?0:11),r.variant,phone?12:13,sel?ink:secondary);
+    if(phone)mono(R-7,cy,'II '+r.loopII,12,secondary,false,'end');
+   },'run.'+r.id,r.id+' '+r.variant,sel);
+   for(let a=0;a<3;a++)mono(X-(phone?9:mid?10:19),rail+(a+0.5)*laneH,ops[a],phone?12:15,secondary,false,'end');
+   const bh=phone?23:28;
+   if(m==='gap')stats[j].holes.forEach(([l,u],n)=>group('Compute gaps '+(n+1),()=>{
+    let x=px(l),w=px(u)-x,cy=rail+laneH*1.5;
+    hatch(x,cy-bh/2,w,bh,true);
+    mono(x+w/2,cy,u-l,phone?11:13,'#854403',true,'middle');
+   }));
+   if(m==='overlap')stats[j].blocks.forEach(([l,u],n)=>group('Overlap '+(n+1),()=>{
+    let x=px(l),w=px(u)-x;
+    hatch(x,rail+2,w,2*laneH-4,false);
+    vline(x,rail+2,rail+2*laneH-2,'#648ADD');vline(x+w-1,rail+2,rail+2*laneH-2,'#648ADD');
+   }));
+   for(const e of r.events){
+    const type=steps.indexOf(e.step),cy=rail+(type+0.5)*laneH,x=px(e.begin)+1,w=px(e.end)-x-1;
+    const match=e.iteration===i&&e.step===k,active=match&&sel;
+    const color=tone[e.step];
+    const label=descs[type]+' '+(e.iteration+1);
+    const title=r.id+', iteration '+(e.iteration+1)+', '+descs[type]+'  ['+e.begin+', '+e.end+')';
+    group(e.record+' · '+title,()=>{
+     hit(x,cy-laneH/2,w,laneH);
+     if(match&&!active)rect(x,cy-bh/2,w,bh,color[2],3,'Matching event outline');
+     const d=match&&!active?1.5:0;
+     rect(x+d,cy-bh/2+d,w-2*d,bh-2*d,active?color[2]:color[0],3,'Event bar');
+     const tx=active?white:color[1];
+     if(w<(type===1?(phone?66:80):40))mono(x+w/2,cy,e.iteration+1,phone?11:13,tx,match,'middle');
+     else if(type===1)middle(x+w/2,cy,label,phone?11:13,tx,match);
+     else mono(x+w/2,cy,e.slot,phone?11:14,tx,match,'middle');
+    },'event.'+r.id+'.'+e.id,title,active);
+   }
+  });
+ }
+ group('06 · Legend and totals',()=>{
+  const cy=(chartEnd+legendEnd)/2;
+  const x0=phone||mid?P:X;
+  for(let n=0;n<4;n++){
+   const x=x0+(phone?(tiny?[0,57,134,193]:[0,69,157,226])[n]:[0,86,199,287][n]);
+   if(n<3)rect(x,cy-5,14,10,tone[steps[n]][0],2,'Swatch');
+   else hatch(x,cy-5,14,10,m==='gap');
+   txt(x+21,cy,n<3?descs[n]:bands,phone?11:13,secondary);
+  }
+  if(!phone)txt(R,cy,'A   '+stats[0][m]+'     /     B   '+stats[1][m]+'  cycles',13,secondary,400,'end');
+  hline(P,R,legendEnd);
+ });
+ if(wide)vline(split,detailY+24,end-24);
+ else hline(P,R,summaryY);
+ group('07 · Event and dependencies',()=>{
+  const cy=detailY+(phone?26:33),L=leftEnd-P;
+  txt(P,cy,'Event details',phone?15:16,ink,700);
+  txt(P+(phone?108:119),cy,v+'  /  Iteration '+(i+1),phone?12:13,secondary);
+  mono(leftEnd,cy,v+' / '+current.record,phone?12:14,secondary,false,'end');
+  const y=detailY+(phone?52:67),rh0=phone?33:39;
+  const cols=[P+10,P+L*.245,P+L*.47,P+L*.61,P+L*(phone?.796:.775),leftEnd-9];
+  const heads=['Task','Slot','Start','End',phone?'Cycles':'Duration',phone?'Deps':'Predecessors'];
+  heads.forEach((s,n)=>txt(cols[n],y+12,s,phone?11:13,quiet,400,n<2?'start':'end'));
+  hline(P,leftEnd,y+28);
+  steps.forEach((key,n)=>{
+   const e=get(key),sel=k===key,start=y+29+n*rh0,yy=start+rh0/2;
+   const sources=run.edges.filter(t=>t.to===e.id).map(t=>run.events.find(item=>item.id===t.from).record);
+   group('Iteration '+(i+1)+' · '+descs[n],()=>{
+    hit(P,start,L,rh0);
+    if(sel){rect(P,start,L,rh0,'#F0F5FF',0,'Selected task');vline(P,start,start+rh0,blue,2)}
+    txt(cols[0],yy,descs[n],phone?12:13,sel?blue:ink,sel?700:400);
+    [e.slot||'–',e.begin,e.end,e.end-e.begin,sources.join('·')||'–'].forEach((a,h)=>mono(cols[h+1],yy,a,phone?(h===4?11:12):15,sel?blue:ink,false,h===0?'start':'end'));
+    if(!sel)hline(P,leftEnd,start+rh0-1,light);
+   },'step.'+key,descs[n]+', iteration '+(i+1),sel);
+  });
+  const e=run.edges.find(t=>t.to===current.id&&t.kind==='reuse');
+  const owner=e&&run.events.find(t=>t.id===e.from);
+  const items=k==='compute'?[[L<525?'Prev. end':'Prev. compute end',prev?prev.end:'–'],['Input ready',load.end],[phone?'Gap':'Compute gap',prev?compute.begin-prev.end:'–']]:
+  k==='load'?[[phone?'Freed':'Slot released',owner?owner.end:'–'],['Load start',load.begin],['Overlap',prev?Math.max(0,Math.min(load.end,prev.end)-Math.max(load.begin,prev.begin)):'–']]:
+  [[phone?'Computed':'Compute end',compute.end],['Store start',current.begin],[L<525?'Freed':'Output released',current.end]];
+  const base=y+29+3*rh0+(phone?28:34);
+  items.forEach(([lab,val],n)=>{
+   let cx=P+(L/3)*n;
+   if(n>0)vline(cx-(tiny?5:9),base-8,base+8);
+   txt(cx+3,base,lab,phone?11:13,secondary);
+   mono(cx+L/3-(phone?15:24),base,val,phone?13:15,ink,true,'end');
+  });
+ });
+ group('08 · Full window metrics',()=>{
+  const cy=summaryY+(phone?26:33),L=R-rightStart;
+  txt(rightStart,cy,'Run summary',phone?15:16,ink,700);
+  txt(R,cy,phone?'[0, 120) cycles':'Window   [0, 120) cycles',phone?12:13,secondary,400,'end');
+  const y=summaryY+(phone?52:67),r=phone?27:29;
+  const cols=[rightStart+2,rightStart+L*.50,rightStart+L*.716,R-4];
+  ['Metric',L<500?'A':'A   Single buffer',L<500?'B':'B   Double buffer','B − A'].forEach((t,n)=>txt(cols[n],y+12,t,phone?11:13,quiet,400,n===0?'start':'end'));
+  hline(rightStart,R,y+28);
+  const rows=[['Trace span','span'],[tiny?'Initiation interval':'Initiation interval (II)','ii'],['Active compute','active'],['Compute gaps','gap'],['Load overlap','overlap'],['Load coverage','ratio']];
+  function pct(n){return Number(n.toFixed(1))+'%'}
+  rows.forEach(([s,key],n)=>group(s,()=>{
+    const a=stats[0][key],b=stats[1][key],delta=b-a,cy=y+29+(n+.5)*r;
+    const active=m===key,txtc=active?blue:ink,ratio=key==='ratio';
+    if(['gap','overlap'].includes(key))hit(rightStart,y+29+n*r,L,r);
+    txt(cols[0],cy,s,phone?12:13,txtc,active?700:400);
+    mono(cols[1],cy,ratio?pct(a):a,phone?13:15,txtc,active,'end');
+    mono(cols[2],cy,ratio?pct(b):b,phone?13:15,txtc,active,'end');
+    const diff=(delta>0?'+':delta<0?'−':'')+Number(Math.abs(delta).toFixed(1));
+    if(ratio)txt(cols[3],cy,diff+' pp',phone?12:13,secondary,400,'end');
+    else mono(cols[3],cy,diff,phone?13:15,active?blue:secondary,active,'end');
+    if(n<rows.length-1)hline(rightStart,R,cy+r/2-.5,light);
+  },['gap','overlap'].includes(key)?'mode.'+key:undefined,s,activeFor(key)));
+  function activeFor(key){return key===m}
+ });
+ group('09 · Source and shortcuts',()=>{
+  hline(P,R,end);
+  txt(P,(end+H)/2,phone?'Synthetic data  ·  pp = percentage points':'Synthetic data   ·   Only the input buffer count differs   ·   pp = percentage points',phone?11:12,quiet);
+  if(wide)txt(R,(end+H)/2,'←  →   Iteration          ↑  ↓   Task          A  /  B   Run',12,quiet,400,'end');
+ });
+ return root;
+}
+function printSVG(doc,web=false){
+ let count=0;
+ const round=x=>Number(x.toFixed(3));
+ const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ function draw(o,level){
+  const id='u'+(++count);
+  const meta=' id="'+id+'"'+(web?'':' inkscape:label="'+esc(o.name)+'"');
+  if(o.kind==='group'){
+   const action=o.action&&web?' role="button" tabindex="0" aria-label="'+esc(o.label)+'" aria-pressed="'+o.pressed+'" data-act="'+o.action+'"':'';
+   const layer=!web&&level===1?' inkscape:groupmode="layer"':'';
+   return '<g'+meta+layer+action+'>'+o.items.map(p=>draw(p,level+1)).join('\n')+'</g>';
+  }
+  if(o.kind==='hit'&&!web)return '';
+  if(o.kind==='rect'||o.kind==='hit')return '<rect'+meta+' x="'+round(o.x)+'" y="'+round(o.y)+'" width="'+round(o.w)+'" height="'+round(o.h)+'" rx="'+(o.r||0)+'" fill="'+(o.fill||'transparent')+'"/>';
+  if(o.kind==='path')return '<path'+meta+' d="M'+o.pts.map(pt=>pt.map(round).join(',')).join(' L')+' Z" fill="'+o.fill+'"/>';
+  const y=o.y+o.size*(o.font===fixed?.30:.34);
+  return '<text'+meta+' xml:space="preserve" x="'+round(o.x)+'" y="'+round(y)+'" text-anchor="'+o.align+'" fill="'+o.color+'" font-family="'+o.font+'" font-size="'+o.size+'" font-weight="'+o.weight+'">'+esc(o.str)+'</text>';
+ }
+ const props=web?'role="group" aria-label="Pipeline comparison, synthetic data"':'xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"';
+ const named=web?'':'<sodipodi:namedview id="view" inkscape:document-units="px" pagecolor="#ffffff" inkscape:deskcolor="#e7ebee" showborder="true"/>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" '+props+' width="'+doc.W+'" height="'+doc.H+'" viewBox="0 0 '+doc.W+' '+doc.H+'">'+named+doc.items.map(p=>draw(p,1)).join('\n')+'</svg>';
+}
+
+const sample=JSON.parse(document.getElementById('sample').textContent);
+const viewer=document.getElementById('viewer'),now=document.getElementById('now');
+let state={...defaultState},lastWidth;
+function render(focusIndex=-1){
+ const width=Math.round(viewer.getBoundingClientRect().width);
+ lastWidth=width;
+ viewer.innerHTML=printSVG(createBoard(sample,state,width),true);
+ const {v,i,k,m}=state,run=sample.runs.find(r=>r.id===v);
+ const event=run.events.find(e=>e.iteration===i&&e.step===k);
+ const metric=m==='gap'?'Compute gaps':'Load overlap';
+ const record='Run '+v+', iteration '+(i+1)+', '+descs[steps.indexOf(k)]+', record '+event.record;
+ now.textContent=record+'. Start '+event.begin+', end '+event.end+', duration '+(event.end-event.begin)+' cycles. '+
+   (event.slot?'Slot '+event.slot+'. ':'')+metric+' for '+sample.runs.map(r=>'run '+r.id+', '+intervalStats(r)[m]+' cycles').join(', and ')+'.';
+ if(focusIndex>=0)viewer.querySelectorAll('[data-act]')[focusIndex]?.focus({preventScroll:true});
+}
+function focusIndex(target){return [...viewer.querySelectorAll('[data-act]')].indexOf(target)}
+function apply(action,index){
+ const [group,value,id]=action.split('.');
+ if(group==='mode')state.m=value;
+ if(group==='round')state.i=Number(value);
+ if(group==='step')state.k=value;
+ if(group==='run')state.v=value;
+ if(group==='event'){
+  const e=sample.runs.find(r=>r.id===value).events.find(e=>e.id===id);
+  state={...state,v:value,i:e.iteration,k:e.step};
+ }
+ render(index);
+}
+viewer.addEventListener('click',e=>{
+ const target=e.target.closest('[data-act]');
+ if(target)apply(target.dataset.act,e.detail===0?focusIndex(target):-1);
+});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ const key=e.key.toLowerCase(),target=e.target.closest('[data-act]');
+ if(target&&(key==='enter'||key===' ')){
+  e.preventDefault();apply(target.dataset.act,focusIndex(target));return;
+ }
+ if(key==='a'||key==='b')state.v=key.toUpperCase();
+ else if(key==='arrowleft'||key==='arrowright')state.i=Math.max(0,Math.min(2,state.i+(key==='arrowleft'?-1:1)));
+ else if(key==='arrowup'||key==='arrowdown')state.k=steps[Math.max(0,Math.min(2,steps.indexOf(state.k)+(key==='arrowup'?-1:1)))];
+ else return;
+ e.preventDefault();
+ const selected='event.'+state.v+'.'+state.k+'-'+state.i;
+ const eventButton=viewer.querySelector('[data-act="'+selected+'"]');
+ render(target?focusIndex(eventButton):-1);
+});
+new ResizeObserver(()=>{
+ if(lastWidth!==Math.round(viewer.getBoundingClientRect().width))render(focusIndex(document.activeElement));
+}).observe(viewer);
+render();
+</script>
+</body>
+</html>

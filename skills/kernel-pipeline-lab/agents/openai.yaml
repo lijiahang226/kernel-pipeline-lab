@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kernel Pipeline Lab"
+  short_description: "Review TileLang pipelines with offline reports"
+  default_prompt: "Use $kernel-pipeline-lab to review this TileLang kernel from existing artifacts, locate the strongest evidence and suggest the next check."

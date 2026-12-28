@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Build and trace bound source descriptor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "build",
+    "artifactSha256",
+    "sourceSha256",
+    "module",
+    "level",
+    "fileSha256"
+  ],
+  "properties": {
+    "format": {
+      "const": "kernel-pipeline/source-0.1"
+    },
+    "build": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+    },
+    "artifactSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sourceSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "module": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+    },
+    "level": {
+      "enum": [
+        "dsl",
+        "ir",
+        "generated"
+      ]
+    },
+    "fileSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

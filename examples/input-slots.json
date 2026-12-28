@@ -1,0 +1,376 @@
+{
+  "format": "kernel-pipeline/0.1",
+  "workload": {
+    "kernel": "row_gain",
+    "shape": [
+      3,
+      1024
+    ],
+    "dtype": "float16",
+    "logicalInput": "synthetic-rows-01",
+    "iterations": 3,
+    "variable": "input_slots"
+  },
+  "runs": [
+    {
+      "id": "A",
+      "variant": "Single buffer",
+      "evidence": "synthetic",
+      "grain": "task",
+      "producer": "design-example-0.1",
+      "build": "illustration-1",
+      "conditions": {
+        "target": "abstract",
+        "runtime": "no-device",
+        "launch": "example-1",
+        "coreGroup": "g0",
+        "context": "fixed-output-slots-2",
+        "setting": "1"
+      },
+      "clock": {
+        "unit": "cycle",
+        "domain": "illustration",
+        "window": [
+          0,
+          120
+        ]
+      },
+      "coverage": {
+        "state": "complete",
+        "warnings": []
+      },
+      "loopII": 36,
+      "events": [
+        {
+          "id": "load-0",
+          "core": "aiv0",
+          "pipe": "MTE2",
+          "step": "load",
+          "iteration": 0,
+          "begin": 0,
+          "end": 12,
+          "slot": "in0",
+          "record": "s0"
+        },
+        {
+          "id": "compute-0",
+          "core": "aiv0",
+          "pipe": "Vector",
+          "step": "compute",
+          "iteration": 0,
+          "begin": 12,
+          "end": 36,
+          "record": "s1"
+        },
+        {
+          "id": "store-0",
+          "core": "aiv0",
+          "pipe": "MTE3",
+          "step": "store",
+          "iteration": 0,
+          "begin": 36,
+          "end": 42,
+          "slot": "out0",
+          "record": "s2"
+        },
+        {
+          "id": "load-1",
+          "core": "aiv0",
+          "pipe": "MTE2",
+          "step": "load",
+          "iteration": 1,
+          "begin": 36,
+          "end": 48,
+          "slot": "in0",
+          "record": "s3"
+        },
+        {
+          "id": "compute-1",
+          "core": "aiv0",
+          "pipe": "Vector",
+          "step": "compute",
+          "iteration": 1,
+          "begin": 48,
+          "end": 72,
+          "record": "s4"
+        },
+        {
+          "id": "store-1",
+          "core": "aiv0",
+          "pipe": "MTE3",
+          "step": "store",
+          "iteration": 1,
+          "begin": 72,
+          "end": 78,
+          "slot": "out1",
+          "record": "s5"
+        },
+        {
+          "id": "load-2",
+          "core": "aiv0",
+          "pipe": "MTE2",
+          "step": "load",
+          "iteration": 2,
+          "begin": 72,
+          "end": 84,
+          "slot": "in0",
+          "record": "s6"
+        },
+        {
+          "id": "compute-2",
+          "core": "aiv0",
+          "pipe": "Vector",
+          "step": "compute",
+          "iteration": 2,
+          "begin": 84,
+          "end": 108,
+          "record": "s7"
+        },
+        {
+          "id": "store-2",
+          "core": "aiv0",
+          "pipe": "MTE3",
+          "step": "store",
+          "iteration": 2,
+          "begin": 108,
+          "end": 114,
+          "slot": "out0",
+          "record": "s8"
+        }
+      ],
+      "edges": [
+        {
+          "from": "load-0",
+          "to": "compute-0",
+          "kind": "ready",
+          "basis": "declared"
+        },
+        {
+          "from": "compute-0",
+          "to": "store-0",
+          "kind": "ready",
+          "basis": "declared"
+        },
+        {
+          "from": "load-1",
+          "to": "compute-1",
+          "kind": "ready",
+          "basis": "declared"
+        },
+        {
+          "from": "compute-1",
+          "to": "store-1",
+          "kind": "ready",
+          "basis": "declared"
+        },
+        {
+          "from": "compute-0",
+          "to": "load-1",
+          "kind": "reuse",
+          "basis": "declared"
+        },
+        {
+          "from": "load-2",
+          "to": "compute-2",
+          "kind": "ready",
+          "basis": "declared"
+        },
+        {
+          "from": "compute-2",
+          "to": "store-2",
+          "kind": "ready",
+          "basis": "declared"
+        },
+        {
+          "from": "compute-1",
+          "to": "load-2",
+          "kind": "reuse",
+          "basis": "declared"
+        },
+        {
+          "from": "store-0",
+          "to": "compute-2",
+          "kind": "reuse",
+          "basis": "declared"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "variant": "Double buffer",
+      "evidence": "synthetic",
+      "grain": "task",
+      "producer": "design-example-0.1",
+      "build": "illustration-2",
+      "conditions": {
+        "target": "abstract",
+        "runtime": "no-device",
+        "launch": "example-2",
+        "coreGroup": "g0",
+        "context": "fixed-output-slots-2",
+        "setting": "2"
+      },
+      "clock": {
+        "unit": "cycle",
+        "domain": "illustration",
+        "window": [
+          0,
+          120
+        ]
+      },
+      "coverage": {
+        "state": "complete",
+        "warnings": []
+      },
+      "loopII": 24,
+      "events": [
+        {
+          "id": "load-0",
+          "core": "aiv0",
+          "pipe": "MTE2",
+          "step": "load",
+          "iteration": 0,
+          "begin": 0,
+          "end": 12,
+          "slot": "in0",
+          "record": "s0"
+        },
+        {
+          "id": "compute-0",
+          "core": "aiv0",
+          "pipe": "Vector",
+          "step": "compute",
+          "iteration": 0,
+          "begin": 12,
+          "end": 36,
+          "record": "s1"
+        },
+        {
+          "id": "store-0",
+          "core": "aiv0",
+          "pipe": "MTE3",
+          "step": "store",
+          "iteration": 0,
+          "begin": 36,
+          "end": 42,
+          "slot": "out0",
+          "record": "s2"
+        },
+        {
+          "id": "load-1",
+          "core": "aiv0",
+          "pipe": "MTE2",
+          "step": "load",
+          "iteration": 1,
+          "begin": 24,
+          "end": 36,
+          "slot": "in1",
+          "record": "s3"
+        },
+        {
+          "id": "compute-1",
+          "core": "aiv0",
+          "pipe": "Vector",
+          "step": "compute",
+          "iteration": 1,
+          "begin": 36,
+          "end": 60,
+          "record": "s4"
+        },
+        {
+          "id": "store-1",
+          "core": "aiv0",
+          "pipe": "MTE3",
+          "step": "store",
+          "iteration": 1,
+          "begin": 60,
+          "end": 66,
+          "slot": "out1",
+          "record": "s5"
+        },
+        {
+          "id": "load-2",
+          "core": "aiv0",
+          "pipe": "MTE2",
+          "step": "load",
+          "iteration": 2,
+          "begin": 48,
+          "end": 60,
+          "slot": "in0",
+          "record": "s6"
+        },
+        {
+          "id": "compute-2",
+          "core": "aiv0",
+          "pipe": "Vector",
+          "step": "compute",
+          "iteration": 2,
+          "begin": 60,
+          "end": 84,
+          "record": "s7"
+        },
+        {
+          "id": "store-2",
+          "core": "aiv0",
+          "pipe": "MTE3",
+          "step": "store",
+          "iteration": 2,
+          "begin": 84,
+          "end": 90,
+          "slot": "out0",
+          "record": "s8"
+        }
+      ],
+      "edges": [
+        {
+          "from": "load-0",
+          "to": "compute-0",
+          "kind": "ready",
+          "basis": "declared"
+        },
+        {
+          "from": "compute-0",
+          "to": "store-0",
+          "kind": "ready",
+          "basis": "declared"
+        },
+        {
+          "from": "load-1",
+          "to": "compute-1",
+          "kind": "ready",
+          "basis": "declared"
+        },
+        {
+          "from": "compute-1",
+          "to": "store-1",
+          "kind": "ready",
+          "basis": "declared"
+        },
+        {
+          "from": "load-2",
+          "to": "compute-2",
+          "kind": "ready",
+          "basis": "declared"
+        },
+        {
+          "from": "compute-2",
+          "to": "store-2",
+          "kind": "ready",
+          "basis": "declared"
+        },
+        {
+          "from": "compute-0",
+          "to": "load-2",
+          "kind": "reuse",
+          "basis": "declared"
+        },
+        {
+          "from": "store-0",
+          "to": "compute-2",
+          "kind": "reuse",
+          "basis": "declared"
+        }
+      ]
+    }
+  ]
+}

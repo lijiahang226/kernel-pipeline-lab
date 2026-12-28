@@ -1,0 +1,23 @@
+{
+  "workload": {
+    "kernel": "row_gain",
+    "shape": [
+      3,
+      1024
+    ],
+    "dtype": "float16",
+    "logicalInput": "rows-01",
+    "variable": "stage_policy",
+    "iterations": 3
+  },
+  "build": "solver-example",
+  "variant": "Automatic",
+  "context": "same-loop-01",
+  "setting": "auto",
+  "steps": [
+    "load",
+    "compute",
+    "store"
+  ],
+  "allTasksActive": true
+}

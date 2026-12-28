@@ -1,0 +1,44 @@
+# Kernel Pipeline Lab
+
+Offline viewer · Synthetic examples only
+
+Open `index.html` in a recent desktop browser. It works offline. Drop files onto the page or use **Open**. The viewer reads TileLang Python as text and never imports or runs a kernel. The bundled examples illustrate the source model. They have not been compiled or run on a device.
+
+## Split Tone
+
+Open `split-tone.json` and select **Load Pixels**. In **Dataflow**, follow the two readers. In **Buffers**, check when the next row can overwrite the input. In **Pipeline**, inspect the order of the transfers and both computations. Open `split_tone.py` separately to inspect the source model. The paired `split_tone.asc` is a handwritten illustration of compiler output syntax for the CLI parser.
+
+## Target chip
+
+Choose an Ascend 950DT (36, 32 or 28 Cube cores) or 950PR (32 or 28) configuration. C and V give the Cube and Vector core counts. The preview shows device peaks from the Ascend 950 NPU Architecture White Paper, Table 3-1. Efficiencies and fixed costs are assumptions. Use **Pipeline → Edit model** to change them. **Performance → Roofline** applies a per-group share for block work and device peaks for a full launch.
+
+## Shape & constants
+
+Review the initial inputs and fill any **Required** fields. **Default** and **Call** show the source line. **Example** marks a trial value. **Chip** and **Derived** update with the target and shape. Expand **More inputs** to check constants and control arrays. Confirm example values before drawing conclusions about your workload.
+
+Choose a source call to apply its arguments while keeping edited fields. For a shape such as `rounds`, pick a number to change that dimension. For two files, **Use all 3** opens an editable batch of the suggested values. **Reset inputs** clears the batch and restores the initial settings for the selected kernel and chip.
+
+## First comparison
+
+1. Open **Dataflow**, **Buffers** and **Pipeline** to inspect the built-in row blend.
+2. Drop `blend_serial.py` and `blend.py` together, or open the first file and select **Add After…** for the second. Set the serial file as Before. Use the same width and round count. Choose **Compare pipelines**.
+3. Check grid time, GM overlap, compute gaps, dependency wait, active group spread and block UB peak. The full table also includes block time. These examples intentionally launch one block.
+4. Select **Critical path** to locate operations that determine the modeled finish. **Buffer peaks** shows the live bytes at the first peak. **Coverage & assumptions** lists the evidence available for the selected block.
+5. For a batch, choose **Multiple shapes → Boundary sweep**. Try `rounds`, tile size 4, two multiples. Select any result row to inspect that pair.
+6. Open `pack.py` on its own. The Buffers view shows two half-open byte ranges in one allocation. The store depends on both writes.
+
+Faded cells show inherited values. Duplicate warnings use the resolved inputs, including control arrays. For long comparisons, search for a value like `8` or a row like `#3` in **Find shape** or type `After #10` in **Find operation**. Press Enter to advance or Shift + Enter to go back. Zoom the shared time axis and drag the position slider to inspect nearby work. Swipe the metrics table horizontally on narrow screens.
+
+## Inspect a Vector scope
+
+Drop `vector.py`, choose **Generate views** and click **Vector instructions**. Select **#5 vadd**. Follow the input links to its mask and operands. Click a time bar or instruction row to change focus. Search by number, opcode or Python line. Left and right arrow keys step through source order. Escape returns to the outer operation. On small screens use the three tabs and expand **Stats**. On a paired timeline select a Vector operation on either side first. **Save → Agent brief** identifies that side, source hash, operation and instruction. Other tabs show After. Return to Compare for the selected Before operation.
+
+The diagram models one issue per track per logical slot. Slots have no fixed duration. UB counts represent requested bytes. Activity can be unknown for a runtime predicate. Live values are logical results, and register allocation depends on the compiler.
+
+## Reading estimates
+
+The time model uses source dependencies, assumed chip rates and a resource schedule. It omits compiler transformations, cache effects and launch overhead. Stage offsets set logical wave order. They do not specify physical latency. Only statically bounded local copy regions are split. Other accesses can retain conservative dependencies. There is a limit of 512 operations per selected path and 64 shapes per batch. If a grid is incomplete, the viewer withholds grid estimates.
+
+Save an offline HTML report to preserve the selection and comparison. **Agent brief** exports a text summary. Review names, inputs and other metadata before sharing. Only open HTML from a trusted source. To inspect an untrusted report, import its data into a trusted local copy.
+
+The manifest records the build version, component versions and file hashes. Third-party notices apply to their respective components. Kernel Pipeline Lab is distributed under Apache-2.0. See `LICENSE` and `THIRD_PARTY_NOTICES.txt`.

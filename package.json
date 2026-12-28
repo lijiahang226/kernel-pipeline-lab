@@ -1,0 +1,27 @@
+{
+  "name": "kernel-pipeline-lab",
+  "private": true,
+  "version": "0.24.0",
+  "license": "Apache-2.0",
+  "description": "Explore TileLang dataflow, buffer lifetimes and pipeline estimates in a browser.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs",
+    "site": "tsc --noEmit && node build.mjs --site",
+    "github": "tsc --noEmit && node build.mjs --github",
+    "package": "tsc --noEmit && node build.mjs --package",
+    "test": "npm run build && npm run test:unit",
+    "test:unit": "node --test tests/*.test.mjs",
+    "lab": "node collector/cli.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@lezer/python": "1.1.22"
+  }
+}

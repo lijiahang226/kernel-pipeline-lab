@@ -1,0 +1,35 @@
+<div id="start">
+  <div class="start-top">
+    <strong id="brand">Kernel Pipeline Lab</strong>
+    <button id="back" class="link">Open example</button>
+  </div>
+  <section class="start-body" aria-labelledby="start-title">
+    <h2 id="start-title">Analyze a TileLang kernel</h2>
+    <p class="start-sub">Inspect dataflow, buffer lifetimes and pipeline estimates on Ascend.</p>
+    <form id="remote" class="source-form">
+      <label for="pr-link">GitHub pull request or commit</label>
+      <div class="gh-line">
+        <input id="pr-link" aria-label="Pull request or commit URL" required autocomplete="off" spellcheck="false" placeholder="https://github.com/owner/repo/pull/…" />
+        <button id="list-files" class="primary" type="submit">List files</button>
+      </div>
+      <p class="gh-hint">Public repositories only. You can also paste a shared analysis link or code.</p>
+      <div class="gh-result"></div>
+      <p class="source-error" role="alert"></p>
+    </form>
+    <div id="replay" hidden>
+      <p id="replay-progress" role="status"></p>
+      <button id="cancel-replay" class="border">Cancel</button>
+    </div>
+    <div id="local-area">
+      <div class="divider">or</div>
+      <div id="drop-zone">
+        <svg width="26" height="28" viewBox="0 0 26 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 2h10l6 6v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z M15 2v6h6 M9 13l-3 3 3 3 M15 13l3 3-3 3 M13 12l-2 8"/>
+        </svg>
+        <div><h3>Drop TileLang files here</h3><p>One .py file to inspect, two to compare.</p></div>
+        <button id="browse" class="border">Browse files</button>
+      </div>
+      <div class="local-note"><span>Local files stay in your browser.</span><button id="other-files" class="link">Open a report or trace</button></div>
+    </div>
+  </section>
+</div>

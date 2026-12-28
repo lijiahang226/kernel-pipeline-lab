@@ -1,0 +1,68 @@
+# Kernel Pipeline Lab
+
+[Open the viewer](https://lijiahang226.github.io/kernel-pipeline-lab/) · [Download the offline bundle](https://github.com/lijiahang226/kernel-pipeline-lab/releases/latest) · [中文使用指南](docs/09-usage.md)
+
+Explore a TileLang kernel in the browser. Trace a value from a memory transfer to its last reader, find when a buffer can be reused, and compare how two versions schedule work.
+
+**Dataflow** connects producers and consumers. **Buffers** shows live ranges and peak storage. **Pipeline** shows dependency order or estimated time, with a closer view of supported Vector instructions. Compare up to 64 shapes and select a row to inspect both timelines.
+
+## Try it in a browser
+
+[Open the viewer](https://lijiahang226.github.io/kernel-pipeline-lab/) and choose **Open example** to explore the built-in pipeline. For a local-only session, download the **Offline** ZIP from [Releases](https://github.com/lijiahang226/kernel-pipeline-lab/releases/latest), extract it and open its `index.html`. The ZIP contains all the files used below. Source analysis reads a supported subset of Python as text. It requires no Python runtime, compiler or accelerator.
+
+1. Drop [blend_serial.py](examples/blend_serial.py) and [blend.py](examples/blend.py) together. Check the order, keep `rounds=4` and `width=128`, then choose **Compare pipelines**.
+2. Inspect **Buffers**. Double buffering changes the declared storage from 1,536 B to 3,072 B. Peak live storage changes from 1,536 B to 2,048 B because the six buffers do not all hold live values at once. Each version requests 4,096 B of input and 2,048 B of output.
+3. Choose **Edit inputs → Multiple shapes** to compare different row counts. Inspect a result in **Pipeline**. Overlap, bubbles, dependency delays and load distribution are estimates.
+4. For a single input with two consumers, drop [split-tone.json](examples/split-tone.json). Follow **Load Pixels** to **Scale row** and **Shift row**. See the [walkthrough](docs/12-operator.md) for the byte counts and buffer trial.
+
+All bundled examples are original synthetic fixtures. The hand-authored [compiler-format example](examples/split_tone.asc) illustrates the parser input. It has never been compiled or profiled.
+
+## Public links and privacy
+
+Paste a public GitHub pull request or commit URL into the [online viewer](https://lijiahang226.github.io/kernel-pipeline-lab/). Select a changed Python file, verify the versions, and check the inferred inputs. **Share** makes a replay link on a hosted site. The link includes source references, shapes and model settings. Anyone with the link can read those settings.
+
+Local files stay in the browser. The viewer fetches public metadata and code from `api.github.com` without credentials. Inspect reports and agent briefs before sharing them. They can include identifiers, shape values, source locations and imported measurements.
+
+## What the numbers mean
+
+The viewer models selected source paths and reports incomplete coverage. Logical slots show order. Time estimates depend on editable peak rates, efficiencies and costs. They cannot establish actual speedup or prove that a wait can be removed. Device captures can be imported separately.
+
+Select **Target chip** to fill in Cube and Vector core counts, compute peaks and memory bandwidth. Ascend 950DT has three configurations (36, 32 or 28 Cube cores) and 950PR has two (32 or 28). The default stays at 950DT with 32 Cube and 64 Vector cores. **Performance → Roofline** uses per-group shares for single blocks and device peaks for full launches. The five configurations are listed in [Huawei’s Ascend 950 NPU Architecture White Paper, Table 3-1](https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13). Check the [model assumptions](docs/19-estimate.md) before comparing results across configurations.
+
+## Build and test
+
+Use Node.js 22.18 or newer and npm. Install Python 3.10 or newer for the full test suite and the `extract` and `tir` commands.
+
+```sh
+npm ci
+npm test
+```
+
+Running `npm test` first builds `index.html` and `offline.html` in the project root. To build without testing, run `npm run build`. The repository tracks their source files. The [Pages workflow](.github/workflows/pages.yml) publishes only the online entry point after tests pass on `main`.
+
+Recreate the Split Tone report and generate a brief from it. Pick unused output filenames.
+
+```sh
+node collector/cli.mjs extract examples/split_tone.py --generated examples/split_tone.asc --origin "Synthetic split tone" --out split-tone.html
+node collector/cli.mjs brief split-tone.html --out split-tone.md
+```
+
+Use a new directory outside the project for each build. The site contains one HTML file. The offline bundle also includes the examples, notices and a checksum manifest.
+
+```sh
+npm run site -- ../lab-site
+npm run package -- ../lab-offline
+```
+
+## Documentation
+
+The interface is in English. The detailed guides are in Chinese.
+
+- [Getting started](docs/09-usage.md) · [GitHub and sharing](docs/21-github.md) · [Source and shapes](docs/18-source.md) · [Vector instructions](docs/20-vector.md)
+- [Compiler output](docs/13-extract.md) · [TIR](docs/14-tir.md) · [Device activity](docs/10-device.md) · [Instruction evidence](docs/11-instructions.md)
+- [Review](docs/15-review.md) · [Performance](docs/16-performance.md) · [Agent briefs](docs/17-agent.md) · [Agent skill](skills/kernel-pipeline-lab/SKILL.md)
+- [Scope](docs/01-scope.md) · [Roadmap](docs/02-plan.md) · [Architecture](docs/03-architecture.md) · [Data contracts](docs/04-data.md) · [Metrics](docs/05-analysis.md) · [Interaction](docs/06-interaction.md) · [Validation](docs/07-acceptance.md)
+
+## License
+
+Kernel Pipeline Lab is licensed under [Apache-2.0](LICENSE). The bundled parser components retain their [MIT notices](THIRD_PARTY_NOTICES.txt). See [provenance and release checks](docs/08-origin-release.md) and [contribution guidelines](CONTRIBUTING.md).

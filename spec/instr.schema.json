@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Single msprof op InstrTimeline capture · 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "sourceSha256",
+    "unit",
+    "records",
+    "extras"
+  ],
+  "properties": {
+    "format": {
+      "const": "kernel-pipeline/instr-0.1"
+    },
+    "sourceSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "artifactSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "infoSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "kernel": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "durationPs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "unit": {
+      "const": "ps"
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "core",
+          "pipe",
+          "begin",
+          "end",
+          "ordinal",
+          "site",
+          "opcode"
+        ],
+        "properties": {
+          "core": {
+            "type": "string",
+            "pattern": "^core[0-9]{1,5}\\.(cubecore|veccore[01])$"
+          },
+          "pipe": {
+            "enum": [
+              "MTE1",
+              "MTE2",
+              "MTE3",
+              "VECTOR",
+              "CUBE",
+              "FIXP",
+              "SCALAR"
+            ]
+          },
+          "begin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "ordinal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 499999
+          },
+          "opcode": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_.]{0,95}$"
+          },
+          "site": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500000
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          }
+        }
+      }
+    },
+    "logSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "loss": {
+      "const": "reported"
+    },
+    "extras": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500000
+    },
+    "generatedSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
