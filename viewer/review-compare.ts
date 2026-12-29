@@ -16,12 +16,12 @@ export function readReport(bytes: Uint8Array, name: string): SavedReport {
     const payload = decode(new TextEncoder().encode(text.slice(start, stop)));
     if (payload && typeof payload === "object" && "trace" in payload) return payload;
   }
-  throw Error("Choose an offline operator or timeline report from Kernel Pipeline Lab.");
+  throw Error("Choose an offline operator or timeline report from KernelTempo.");
 }
 export function readOperator(bytes: Uint8Array, name: string) {
   const { trace } = readReport(bytes, name);
   if (/\.html?$/i.test(name) && !(isTir(trace) || isFlow(trace) || isCounters(trace)))
-    throw Error("Choose an offline operator report from Kernel Pipeline Lab.");
+    throw Error("Choose an offline operator report from KernelTempo.");
   return trace;
 }
 

@@ -53,7 +53,7 @@ const notices = components
 if (notices !== read("THIRD_PARTY_NOTICES.txt"))
   throw Error("Update THIRD_PARTY_NOTICES.txt for bundled dependencies.");
 const licenses =
-  "/* Kernel Pipeline Lab · Apache-2.0\n" +
+  "/* KernelTempo · Apache-2.0\n" +
   projectLicense +
   "\n*/\n" +
   components.map((c) => "/* " + c.name + "\n" + c.text + "\n*/").join("\n");
@@ -114,8 +114,8 @@ writeFileSync("offline.html", html);
 writeFileSync("index.html", online);
 writeFileSync(
   "github.html",
-  `<!doctype html><meta charset="utf-8"><title>Kernel Pipeline Lab</title>
-<a href="index.html">Open Kernel Pipeline Lab</a>
+  `<!doctype html><meta charset="utf-8"><title>KernelTempo</title>
+<a href="index.html">Open KernelTempo</a>
 <script>location.replace("index.html"+location.search+location.hash)</script>\n`,
 );
 if (["--package", "--site"].includes(process.argv[2])) {

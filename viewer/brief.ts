@@ -478,7 +478,7 @@ export function agentBrief(raw: unknown, state?: unknown, baseline?: unknown, sh
     (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
   );
   return [
-    "# Kernel Pipeline Lab · Agent brief",
+    "# KernelTempo · Agent brief",
     "",
     "Review the selected evidence. Cite the operation, row, pipe or time window. Separate observations from hypotheses and propose one concrete next check.",
     "",

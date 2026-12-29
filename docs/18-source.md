@@ -1,6 +1,6 @@
 # 18　从 TileLang 源码生成三图
 
-[下载离线包](https://github.com/lijiahang226/kernel-pipeline-lab/releases/latest) · [TIR 路径](14-tir.md) · [评审](15-review.md) · [Agent 摘要](17-agent.md)
+[下载离线包](https://github.com/lijiahang226/kerneltempo/releases/latest) · [TIR 路径](14-tir.md) · [评审](15-review.md) · [Agent 摘要](17-agent.md)
 
 ## 选择输入
 

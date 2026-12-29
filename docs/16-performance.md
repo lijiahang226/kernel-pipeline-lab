@@ -1,6 +1,6 @@
 # 16　性能上限、利用率与瓶颈排查
 
-[下载离线包](https://github.com/lijiahang226/kernel-pipeline-lab/releases/latest) · [算子评审](15-review.md) · [TIR 导出](14-tir.md)
+[下载离线包](https://github.com/lijiahang226/kerneltempo/releases/latest) · [算子评审](15-review.md) · [TIR 导出](14-tir.md)
 
 ## 先确定问题和证据范围
 

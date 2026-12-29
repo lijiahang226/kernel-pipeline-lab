@@ -1,0 +1,4 @@
+interface:
+  display_name: "KernelTempo"
+  short_description: "Review TileLang pipelines with offline reports"
+  default_prompt: "Use $kerneltempo to review this TileLang kernel from existing artifacts, locate the strongest evidence and suggest the next check."

@@ -1,6 +1,6 @@
 # 13　从 TileLang 源码与编译输出自动绘图
 
-[查看器](https://lijiahang226.github.io/kernel-pipeline-lab/) · [三图操作](12-operator.md) · [命令行](09-usage.md) · [提取器](../collector/extract.py) · [数据格式](../spec/flow.schema.json)
+[查看器](https://lijiahang226.github.io/kerneltempo/) · [三图操作](12-operator.md) · [命令行](09-usage.md) · [提取器](../collector/extract.py) · [数据格式](../spec/flow.schema.json)
 
 ## 一次生成三张图
 

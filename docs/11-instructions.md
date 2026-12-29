@@ -1,6 +1,6 @@
 # 11　从实测指令回到生成代码
 
-[打开英文查看器](https://lijiahang226.github.io/kernel-pipeline-lab/) · [流水活动](10-device.md) · [指令包结构](../spec/instr.schema.json) · [验收范围](07-acceptance.md)
+[打开英文查看器](https://lijiahang226.github.io/kerneltempo/) · [流水活动](10-device.md) · [指令包结构](../spec/instr.schema.json) · [验收范围](07-acceptance.md)
 
 ## 查看一份已有的采集
 

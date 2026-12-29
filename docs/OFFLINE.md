@@ -1,4 +1,4 @@
-# Kernel Pipeline Lab
+# KernelTempo
 
 Offline viewer · Synthetic examples only
 
@@ -59,4 +59,4 @@ The time model uses source dependencies, assumed chip rates and a resource sched
 
 Share links use the selected chip preset unless you opt in to include custom timing and Roofline settings. Recipients can still read all shapes and control values. Save an offline HTML report to preserve the selection, comparison and edited settings. **Agent brief** exports a text summary. Review names, inputs and other metadata before sharing. Only open HTML from a trusted source. To inspect an untrusted report, import its data into a trusted local copy.
 
-The manifest records the build version, component versions and file hashes. Third-party notices apply to their respective components. Kernel Pipeline Lab is distributed under Apache-2.0. See `LICENSE` and `THIRD_PARTY_NOTICES.txt`.
+The manifest records the build version, component versions and file hashes. Third-party notices apply to their respective components. KernelTempo is distributed under Apache-2.0. See `LICENSE` and `THIRD_PARTY_NOTICES.txt`.

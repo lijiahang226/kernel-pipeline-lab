@@ -128,7 +128,13 @@ export async function decodeShare(hash: string): Promise<SharedAnalysis> {
       out.set(value, pos);
       pos += value.length;
     }
-    return validate(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(out.subarray(0, pos))));
+    const data = validate(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(out.subarray(0, pos))));
+    // Pinned examples predate the rename. Source requests deliberately reject HTTP redirects.
+    for (const source of data.sources) {
+      if (source.repo.toLowerCase() === "lijiahang226/kernel-pipeline-lab")
+        source.repo = "lijiahang226/kerneltempo";
+    }
+    return data;
   } catch {
     throw Error(invalid);
   }

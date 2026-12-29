@@ -1,10 +1,10 @@
 # 15　怎么看一个算子还有没有优化空间
 
-[下载离线包](https://github.com/lijiahang226/kernel-pipeline-lab/releases/latest) · [混合核 TIR](14-tir.md) · [Vector 源码提取](13-extract.md) · [设备数据](10-device.md)
+[下载离线包](https://github.com/lijiahang226/kerneltempo/releases/latest) · [混合核 TIR](14-tir.md) · [Vector 源码提取](13-extract.md) · [设备数据](10-device.md)
 
 ## 先看 Review
 
-打开[在线查看器](https://lijiahang226.github.io/kernel-pipeline-lab/)或离线包的 `index.html`，把 `tir`、`extract` 或 `flow` 生成的算子 JSON 或离线 HTML 拖进来。工具只读取旧 HTML 内嵌的算子数据，按当前规则重新分析。要恢复旧报告保存的界面状态，直接双击原文件。数字键 0、1、2、3 分别打开 Review、Dataflow、Buffers、Pipeline。按 4 进入 [Performance](16-performance.md) 查看模型和活动区间。
+打开[在线查看器](https://lijiahang226.github.io/kerneltempo/)或离线包的 `index.html`，把 `tir`、`extract` 或 `flow` 生成的算子 JSON 或离线 HTML 拖进来。工具只读取旧 HTML 内嵌的算子数据，按当前规则重新分析。要恢复旧报告保存的界面状态，直接双击原文件。数字键 0、1、2、3 分别打开 Review、Dataflow、Buffers、Pipeline。按 4 进入 [Performance](16-performance.md) 查看模型和活动区间。
 
 第一行标明分析范围和采集覆盖情况。读写量是所选逻辑 block 或任务内的请求字节。UB 展示单个 Vector 的逻辑存活峰值和声明字节之和。最长链使用单位操作成本。静态图无法直接给出核利用率、硬件执行时间或结果正确性。
 

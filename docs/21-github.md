@@ -1,10 +1,10 @@
 # 21　从 GitHub 分析算子与分享链接
 
-[打开分析首页](https://lijiahang226.github.io/kernel-pipeline-lab/) · [下载离线包](https://github.com/lijiahang226/kernel-pipeline-lab/releases/latest) · [本地输入](18-source.md) · [时间模型](19-estimate.md)
+[打开分析首页](https://lijiahang226.github.io/kerneltempo/) · [下载离线包](https://github.com/lijiahang226/kerneltempo/releases/latest) · [本地输入](18-source.md) · [时间模型](19-estimate.md)
 
 ## 使用方法
 
-1. 打开[在线查看器](https://lijiahang226.github.io/kernel-pipeline-lab/)或本地构建的 `index.html`，粘贴公开仓库的 PR 或 commit 网页链接，点 **List files**。也可以通过 `?url=` 预填经过 URL 编码的链接，预填时不会自动请求。直接拖入本地文件或点 **Browse files** 走本地流程。
+1. 打开[在线查看器](https://lijiahang226.github.io/kerneltempo/)或本地构建的 `index.html`，粘贴公开仓库的 PR 或 commit 网页链接，点 **List files**。也可以通过 `?url=` 预填经过 URL 编码的链接，预填时不会自动请求。直接拖入本地文件或点 **Browse files** 走本地流程。
 2. 在 **All Python** 中选择文件。绿色 **Likely kernel** 标出候选，蓝色背景、左侧竖线和单选按钮表示当前选择。点 **Likely kernels** 只看候选。两项旁的数字分别是 Python 文件总数和候选数。超过四份文件时可在 **Filter by path** 搜索文件名或路径。
 3. 查看右侧的 **Compare**、**After only** 或 **Before only**，核对列表下方的文件名、提交号和版本。重命名或手动跨路径配对时会同时展示新旧路径。点 **Open pair** 载入两份源码，或点 **Open source** 单独分析一份。需要替换旧版时，展开 **Change Before** 或 **Add Before from GitHub**，粘贴包含完整 40 位提交号的 Python 文件永久链接。
 4. 核对入口函数、芯片、逻辑块、shape、常量与控制数组。单份源码点 **Generate views**。双份源码点 **Compare pipelines** 或 **Multiple shapes**。输入表单中的建议值只用于举例。PR 无法唯一确定实际请求中的序列长度、状态页和初始状态。
@@ -26,6 +26,8 @@ GitHub 可能只返回算子内部的几行修改。没有标记时仍可从 **A
 | 双击本地 `index.html` | 点 **Copy analysis code**。接收者将完整分析码粘贴到首页的 GitHub 输入框，点 **Open analysis**。本地路径不会进入分析码 |
 | 仅在本机运行的开发服务器 | `localhost` 和回环地址的链接只在本机有效。跨设备使用共同可达的站点或离线报告 |
 | 本地文件、混合来源、已保存的报告或内置示例 | 点 **Share → Save offline HTML**，将文件交给接收者。无须上传源码或访问 GitHub |
+
+若手头的分享链接仍指向旧站点，请将完整链接粘贴到 [KernelTempo 首页](https://lijiahang226.github.io/kerneltempo/) 的 GitHub 输入框，点 **Open analysis**。
 
 链接的 `#kpl=1.` 片段保存固定的仓库、路径、提交号、文件摘要、入口、输入、芯片、逻辑块、时间模型参数、已设置的 Roofline 速率与工作量，以及视图选择。多组 shape 连同共享默认值、行覆盖、控制数组和所选行一起分享。链接含所有行，发送前请核对是否适合分享。压缩编码不能保密。接收者可看到这些信息，链接本身也可以被修改。
 

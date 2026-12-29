@@ -59,6 +59,18 @@ test("Share · omit edited hardware settings unless explicitly included", async 
   assert.deepEqual(full.state.rates, payload.state.rates);
 });
 
+test("Share · migrate pinned examples from the old project without changing forks or pins", async () => {
+  const d = draft();
+  const { after } = await run(d);
+  const payload = snapshot(d, { view: "Pipeline", mode: "Estimate", index: 0 }, after);
+  const source = payload.sources[0];
+  source.repo = "lijiahang226/kernel-pipeline-lab";
+  const replay = await decodeShare(rawLink(payload));
+  assert.deepEqual(replay.sources[0], { ...source, repo: "lijiahang226/kerneltempo" });
+  source.repo = "team/kernel-pipeline-lab";
+  assert.deepEqual((await decodeShare(rawLink(payload))).sources, payload.sources);
+});
+
 test("Share · replay the pinned kernel without source text, local paths or stale URL parameters", async () => {
   const d = draft();
   const { after } = await run(d);

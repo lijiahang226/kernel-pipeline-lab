@@ -1,6 +1,6 @@
 # 12　从一次输入搬运追到最后一次读
 
-[查看器](https://lijiahang226.github.io/kernel-pipeline-lab/) · [源码](../examples/split_tone.py) · [手写编译格式示例](../examples/split_tone.asc) · [操作清单](../examples/split-tone.json)
+[查看器](https://lijiahang226.github.io/kerneltempo/) · [源码](../examples/split_tone.py) · [手写编译格式示例](../examples/split_tone.asc) · [操作清单](../examples/split-tone.json)
 
 ## Split Tone
 

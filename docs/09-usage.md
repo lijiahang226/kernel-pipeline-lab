@@ -1,6 +1,6 @@
 # 09　使用说明
 
-[打开英文查看器](https://lijiahang226.github.io/kernel-pipeline-lab/) · [设备流水与源码核验](10-device.md) · [数据契约](04-data.md) · [指标口径](05-analysis.md) · [交付判据](07-acceptance.md)
+[打开英文查看器](https://lijiahang226.github.io/kerneltempo/) · [设备流水与源码核验](10-device.md) · [数据契约](04-data.md) · [指标口径](05-analysis.md) · [交付判据](07-acceptance.md)
 
 ## 与 Agent 一起评审
 
@@ -8,11 +8,11 @@
 
 ## 查看一个算子
 
-打开[在线查看器](https://lijiahang226.github.io/kernel-pipeline-lab/)，可从 [GitHub PR 或 commit](21-github.md) 开始，也可直接拖入本地文件。将算子清单或本工具生成的旧版算子 HTML 拖入页面。按 0 回到评审，按 1、2、3 查看三张图。按 4 进入 **Performance**。按[性能分析指南](16-performance.md)导入独立的设备计数器或调整 Roofline 参数。点 **Compare baseline…** 与另一实现对照。也可运行 `node collector/cli.mjs review operator.json`。详见[评审与基线对比](15-review.md)。
+打开[在线查看器](https://lijiahang226.github.io/kerneltempo/)，可从 [GitHub PR 或 commit](21-github.md) 开始，也可直接拖入本地文件。将算子清单或本工具生成的旧版算子 HTML 拖入页面。按 0 回到评审，按 1、2、3 查看三张图。按 4 进入 **Performance**。按[性能分析指南](16-performance.md)导入独立的设备计数器或调整 Roofline 参数。点 **Compare baseline…** 与另一实现对照。也可运行 `node collector/cli.mjs review operator.json`。详见[评审与基线对比](15-review.md)。
 
 分析 Cube 和 Vector 混合算子时，先阅读[从 TIR 生成三图](14-tir.md)。使用 `tir` 处理 PrimFunc，生成的 JSON 和 HTML 均可在查看器中重开。
 
-如需离线使用，下载 [Releases](https://github.com/lijiahang226/kernel-pipeline-lab/releases/latest) 中的 Offline 压缩包，解压后打开其中的 `index.html`。从仓库源码构建时请先执行 `npm ci` 和 `npm run build`，详见[构建步骤](../README.md#build-and-test)。`tir`、`extract` 命令和完整测试另需 Python 3.10 或更新版本。
+如需离线使用，下载 [Releases](https://github.com/lijiahang226/kerneltempo/releases/latest) 中的 Offline 压缩包，解压后打开其中的 `index.html`。从仓库源码构建时请先执行 `npm ci` 和 `npm run build`，详见[构建步骤](../README.md#build-and-test)。`tir`、`extract` 命令和完整测试另需 Python 3.10 或更新版本。
 
 默认展示合成的 blend 算子。拖入一份或两份源码后可看[源码三图与批量对比](18-source.md)。[Split Tone 清单](../examples/split-tone.json)可单独导入。设备报告另含活动时间和指令等待。清单说明、文件配对与 `flow` 命令见[三图联动](12-operator.md)。
 

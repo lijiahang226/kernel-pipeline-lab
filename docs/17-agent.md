@@ -2,7 +2,7 @@
 
 选择源码中的向量步骤并打开 **Vector instructions**。点选指令，关闭后导出 **Agent brief**。摘要中的 `vector` 给出子核、循环实例、读写量、依赖前驱及附近最多 24 条记录。核对字段口径见[Vector 指令级分析](20-vector.md)。
 
-[下载离线包](https://github.com/lijiahang226/kernel-pipeline-lab/releases/latest) · [Agent 技能](../skills/kernel-pipeline-lab/SKILL.md) · [评审](15-review.md) · [性能指标](16-performance.md)
+[下载离线包](https://github.com/lijiahang226/kerneltempo/releases/latest) · [Agent 技能](../skills/kerneltempo/SKILL.md) · [评审](15-review.md) · [性能指标](16-performance.md)
 
 ## 从网页开始
 
@@ -24,9 +24,9 @@
 
 ## 让本地 Agent 直接读报告
 
-支持 Agent Skills 的客户端可以直接读取 [SKILL.md](../skills/kernel-pipeline-lab/SKILL.md)。对 Codex，可将整个 `skills/kernel-pipeline-lab` 目录复制到 `$CODEX_HOME/skills`，在新会话中使用 `$kernel-pipeline-lab`。安装版本若找不到源码目录，在对话中指出项目根目录，或将 `KERNEL_PIPELINE_LAB_HOME` 指向该目录。
+支持 Agent Skills 的客户端可以直接读取 [SKILL.md](../skills/kerneltempo/SKILL.md)。对 Codex，可将整个 `skills/kerneltempo` 目录复制到 `$CODEX_HOME/skills`，在新会话中使用 `$kerneltempo`。安装版本若找不到源码目录，在对话中指出项目根目录，或将 `KERNELTEMPO_HOME` 指向该目录。
 
-> $kernel-pipeline-lab 用当前目录的 candidate.html 和 baseline.html 评审这次改动。先确认工作量和输入范围一致，再比较 GM 搬运、UB 峰值和依赖链。给出最重要的问题、应保留的优化和证据缺口。仅使用已有文件。
+> $kerneltempo 用当前目录的 candidate.html 和 baseline.html 评审这次改动。先确认工作量和输入范围一致，再比较 GM 搬运、UB 峰值和依赖链。给出最重要的问题、应保留的优化和证据缺口。仅使用已有文件。
 
 只有离线网页时，直接使用上一节的方法。源码项目内的 CLI 与网页共用分析代码。Node.js 22.18 或以上版本即可从已有报告生成摘要，下面的命令不会执行报告里的脚本。
 

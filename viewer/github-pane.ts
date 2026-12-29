@@ -202,7 +202,7 @@ function clearLink() {
 }
 function enter() {
   if (!home()) title = document.title;
-  document.title = "Kernel Pipeline Lab";
+  document.title = "KernelTempo";
   document.body.classList.add("home");
   $("notice").hidden = true;
   window.scrollTo(0, 0);

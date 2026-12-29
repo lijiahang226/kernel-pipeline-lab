@@ -234,7 +234,7 @@ function install(
     capture = undefined;
     $("notice").hidden = true;
     const f = panel.model.f;
-    document.title = f.name + " · Operator analysis";
+    document.title = f.name + " · Operator analysis · KernelTempo";
     $("heading").textContent = "Operator analysis";
     $("kernel").replaceChildren(el("strong", "", f.name), el("span", "shape", f.origin));
     $("kernel").title = f.origin + (!isCounters(f) && f.revision ? " · " + f.revision : "");
@@ -404,7 +404,7 @@ function render() {
   const { kernel, shape = [], dtype = "", variable } = trace.workload;
   const pair = indexes.length === 2;
   const fullTitle = pair ? "Pipeline comparison" : "Pipeline timeline";
-  document.title = fullTitle + " · " + kernel;
+  document.title = fullTitle + " · " + kernel + " · KernelTempo";
   $("heading").textContent = small() ? "Pipelines" : fullTitle;
   const info = shape.join(" × ") + "   " + dtype;
   $("kernel").replaceChildren(
@@ -1950,7 +1950,7 @@ async function openFiles(files: File[]) {
       const report = readReport(new Uint8Array(await files[0].arrayBuffer()), files[0].name);
       if (id !== request) return;
       if (!(isTir(report.trace) || isFlow(report.trace) || isCounters(report.trace)))
-        throw Error("Choose an offline operator report from Kernel Pipeline Lab.");
+        throw Error("Choose an offline operator report from KernelTempo.");
       if (isTir(report.trace) && report.trace.source && report.baseline !== undefined)
         install(report.trace, report.state as MixedState, report.baseline, {
           batch: shapeView(restoreBatch(report.batch, report.trace, report.baseline)),

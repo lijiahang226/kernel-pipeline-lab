@@ -1,6 +1,6 @@
-# Kernel Pipeline Lab
+# KernelTempo
 
-[Open the viewer](https://lijiahang226.github.io/kernel-pipeline-lab/) · [Download the offline bundle](https://github.com/lijiahang226/kernel-pipeline-lab/releases/latest) · [中文使用指南](docs/09-usage.md)
+[Open the viewer](https://lijiahang226.github.io/kerneltempo/) · [Download the offline bundle](https://github.com/lijiahang226/kerneltempo/releases/latest) · [中文使用指南](docs/09-usage.md)
 
 Explore a TileLang kernel in the browser. Trace a value from a memory transfer to its last reader, find when a buffer can be reused, and compare how two versions schedule work.
 
@@ -8,7 +8,7 @@ Explore a TileLang kernel in the browser. Trace a value from a memory transfer t
 
 ## Try it in a browser
 
-[Open the viewer](https://lijiahang226.github.io/kernel-pipeline-lab/) and choose **Open example** to explore the built-in pipeline. For a local-only session, download the **Offline** ZIP from [Releases](https://github.com/lijiahang226/kernel-pipeline-lab/releases/latest), extract it and open its `index.html`. The ZIP contains all the files used below. Source analysis reads a supported subset of Python as text. It requires no Python runtime, compiler or accelerator.
+[Open the viewer](https://lijiahang226.github.io/kerneltempo/) and choose **Open example** to explore the built-in pipeline. For a local-only session, download the **Offline** ZIP from [Releases](https://github.com/lijiahang226/kerneltempo/releases/latest), extract it and open its `index.html`. The ZIP contains all the files used below. Source analysis reads a supported subset of Python as text. It requires no Python runtime, compiler or accelerator.
 
 1. Drop [blend_serial.py](examples/blend_serial.py) and [blend.py](examples/blend.py) together. Check the order, keep `rounds=4` and `width=128`, then choose **Compare pipelines**.
 2. Inspect **Buffers**. Double buffering changes the declared storage from 1,536 B to 3,072 B. Peak live storage changes from 1,536 B to 2,048 B because the six buffers do not all hold live values at once. Each version requests 4,096 B of input and 2,048 B of output.
@@ -19,7 +19,9 @@ All bundled examples are original synthetic fixtures. The hand-authored [compile
 
 ## Public links and privacy
 
-Paste a public GitHub pull request or commit URL into the [online viewer](https://lijiahang226.github.io/kernel-pipeline-lab/). Select a changed Python file, verify the versions, and check the inferred inputs. **Share** makes a replay link on a hosted site. Anyone with the link can read the source references, shapes, control values and chip selection. Edited timing and Roofline settings require explicit opt-in. Offline HTML retains custom settings.
+Paste a public GitHub pull request or commit URL into the [online viewer](https://lijiahang226.github.io/kerneltempo/). Select a changed Python file, verify the versions, and check the inferred inputs. **Share** makes a replay link on a hosted site. Anyone with the link can read the source references, shapes, control values and chip selection. Edited timing and Roofline settings require explicit opt-in. Offline HTML retains custom settings.
+
+To reopen a link shared before the rename, paste the full URL into the [KernelTempo viewer](https://lijiahang226.github.io/kerneltempo/) and choose **Open analysis**.
 
 Use **Fill all blanks** to complete missing inputs. Check **Example** and **Trial** values before using the estimates. **More inputs** reveals constants and generated control arrays. **Save defaults** remembers the chip and changed scalars in this browser for the same files and kernel. **Forget** removes that preset. [Input guide](docs/OFFLINE.md#shape--constants)
 
@@ -68,9 +70,9 @@ The interface is in English. The detailed guides are in Chinese.
 
 - [Getting started](docs/09-usage.md) · [GitHub and sharing](docs/21-github.md) · [Source and shapes](docs/18-source.md) · [Vector instructions](docs/20-vector.md)
 - [Compiler output](docs/13-extract.md) · [TIR](docs/14-tir.md) · [Device activity](docs/10-device.md) · [Instruction evidence](docs/11-instructions.md)
-- [Review](docs/15-review.md) · [Performance](docs/16-performance.md) · [Agent briefs](docs/17-agent.md) · [Agent skill](skills/kernel-pipeline-lab/SKILL.md)
+- [Review](docs/15-review.md) · [Performance](docs/16-performance.md) · [Agent briefs](docs/17-agent.md) · [Agent skill](skills/kerneltempo/SKILL.md)
 - [Scope](docs/01-scope.md) · [Roadmap](docs/02-plan.md) · [Architecture](docs/03-architecture.md) · [Data contracts](docs/04-data.md) · [Metrics](docs/05-analysis.md) · [Interaction](docs/06-interaction.md) · [Validation](docs/07-acceptance.md)
 
 ## License
 
-Kernel Pipeline Lab is licensed under [Apache-2.0](LICENSE). The bundled parser components retain their [MIT notices](THIRD_PARTY_NOTICES.txt). See [provenance and release checks](docs/08-origin-release.md) and [contribution guidelines](CONTRIBUTING.md).
+KernelTempo is licensed under [Apache-2.0](LICENSE). The bundled parser components retain their [MIT notices](THIRD_PARTY_NOTICES.txt). See [provenance and release checks](docs/08-origin-release.md) and [contribution guidelines](CONTRIBUTING.md).

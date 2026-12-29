@@ -1,6 +1,6 @@
 # 19　从源码预估引擎耗时
 
-[打开网页](https://lijiahang226.github.io/kernel-pipeline-lab/) · [输入与限制](18-source.md) · [设备指标定义](10-device.md)
+[打开网页](https://lijiahang226.github.io/kerneltempo/) · [输入与限制](18-source.md) · [设备指标定义](10-device.md)
 
 ## 读图
 

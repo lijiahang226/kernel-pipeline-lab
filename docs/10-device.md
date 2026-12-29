@@ -1,6 +1,6 @@
 # 10　查看设备流水与核验源码
 
-[打开英文查看器](https://lijiahang226.github.io/kernel-pipeline-lab/) · [常用操作](09-usage.md) · [验收范围](07-acceptance.md)
+[打开英文查看器](https://lijiahang226.github.io/kerneltempo/) · [常用操作](09-usage.md) · [验收范围](07-acceptance.md)
 
 本文说明 PipeTimeline 的活动区间。含程序地址的指令记录请参阅[指令与生成代码](11-instructions.md)。两种模式均可在选择原始 JSON 和 CSV 时加选同次 .log 或 .out 控制台日志。检测到明确丢数时会显示 Partial capture。
 
