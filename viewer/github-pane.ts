@@ -31,8 +31,13 @@ const quota = $("gh-usage");
 let clearQuota: number | undefined;
 function showUsage(remaining: number, limit: number, reset: number) {
   quota.textContent =
-    "GitHub API · " + remaining + "/" + limit +
-    (sharedReader ? " left for the site" : " left for this network") + " · Resets at " + localTime(reset);
+    "GitHub API · " +
+    remaining +
+    "/" +
+    limit +
+    (sharedReader ? " left for the site" : " left for this network") +
+    " · Resets at " +
+    localTime(reset);
   quota.classList.toggle("low", remaining < 4);
   quota.hidden = false;
   window.clearTimeout(clearQuota);
@@ -57,7 +62,11 @@ link.oninput = () => {
   result.replaceChildren();
   error.textContent = "";
 };
-async function busy(button: HTMLButtonElement, job: (signal: AbortSignal) => Promise<void>, listing?: string) {
+async function busy(
+  button: HTMLButtonElement,
+  job: (signal: AbortSignal) => Promise<void>,
+  listing?: string,
+) {
   stop();
   const work = (controller = new AbortController());
   const title = button.textContent;
@@ -180,6 +189,20 @@ function show(data: Awaited<ReturnType<typeof inspectLink>>) {
             sources.map((file, i) => ({
               file,
               ref: selected[i],
+              neighbors: choices.flatMap(({ before, after }) => {
+                const ref = selected[i];
+                const dir = ref.path.slice(0, ref.path.lastIndexOf("/") + 1);
+                return [before, after].flatMap((other) =>
+                  other &&
+                  other.repo === ref.repo &&
+                  other.sha === ref.sha &&
+                  other.path !== ref.path &&
+                  other.path.startsWith(dir) &&
+                  !other.path.slice(dir.length).includes("/")
+                    ? [other.path.slice(dir.length)]
+                    : [],
+                );
+              }),
               side: selected[i] === choice.after ? "After" : "Before",
             })),
             signal,

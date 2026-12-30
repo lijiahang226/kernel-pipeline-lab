@@ -1,4 +1,4 @@
-import type { Field } from "./python.ts";
+import type { Dimension, Field } from "./python.ts";
 import type { Launch } from "./source.ts";
 import { analyzePair, type SourceSide } from "./source-pair.ts";
 import { maxShapes, profile } from "./source-settings.ts";
@@ -54,11 +54,18 @@ export function suggestions(
       : (fields.find((f) => f.name.toLowerCase() === key.toLowerCase())?.name ?? key);
   const get = (key: string) => Number(values[find(key)]);
   const put = (key: string, x: unknown) => result.set(find(key), String(x));
+  for (const f of fields) {
+    const h = f.host;
+    if (!h?.axis || !h.tiers || fixed.has(f.name)) continue;
+    const n = get(h.axis);
+    const tier = h.tiers.find(([end]) => n > 0 && n <= end);
+    if (tier) put(f.name, tier[1]);
+  }
   const seq = get("sequences"),
     n = get("tokens"),
     stride = get("HEADS") * get("_HEAD_DIM") ** 2;
   for (const f of fields)
-    if (f.kind === "number" && !f.initial && coreField.test(f.name))
+    if (f.kind === "number" && !f.imported && !f.initial && coreField.test(f.name))
       put(f.name, profile(chip).cores * (mixed ? 1 : 2));
   if (
     Number.isSafeInteger(stride) &&
@@ -86,13 +93,33 @@ export function suggestions(
   const byName = new Map(fields.map((f) => [f.name, f]));
   const visiting = new Set<string>(),
     unresolved = new Set<string>();
-  function resolve(dim: string | number): number {
+  function resolve(dim: Dimension): number {
     if (typeof dim === "number") return dim;
+    if (typeof dim === "object") {
+      const a = resolve(dim.left),
+        b = resolve(dim.right);
+      const value =
+        dim.op === "+" ? a + b : dim.op === "-" ? a - b : dim.op === "*" ? a * b : Math.floor(a / b);
+      return Number.isSafeInteger(value) ? value : NaN;
+    }
     const key = find(dim),
       f = byName.get(key);
     if (!f || visiting.has(key) || unresolved.has(key)) return NaN;
-    if (fixed.has(key) || f.initial) return Number(values[key] ?? f.initial);
+    if (fixed.has(key) || f.imported) return Number(values[key] ?? f.imported?.value);
     if (result.has(key)) return Number(result.get(key));
+    if (f.initial || f.host?.value) return Number(values[key] ?? f.initial ?? f.host?.value);
+    if (f.minimum && !f.stride) {
+      visiting.add(key);
+      const bound = Math.max(...f.minimum.map(resolve));
+      visiting.delete(key);
+      const value = Math.max(bound, Number(values[key] || 0));
+      if (Number.isSafeInteger(value) && value > 0) {
+        put(key, value);
+        return value;
+      }
+      unresolved.add(key);
+      return NaN;
+    }
     if (!f.stride) return Number(values[key]);
     visiting.add(key);
     const width = resolve(f.stride.width),
@@ -107,7 +134,7 @@ export function suggestions(
     return n;
   }
   for (const f of fields) {
-    if (f.stride) resolve(f.name);
+    if (f.stride || f.minimum) resolve(f.name);
     if (f.kind !== "array" || f.controlShape?.length !== 1 || result.has(f.name)) continue;
     const [dim] = f.controlShape;
     const size = resolve(dim.size);

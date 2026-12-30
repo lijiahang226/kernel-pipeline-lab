@@ -12,12 +12,17 @@ export class SourceIssue extends Error {
   }
 }
 export type Extent = string | number;
+export type Dimension = Extent | { op: string; left: Dimension; right: Dimension };
 export type Field = {
   name: string;
   kind: "number" | "float" | "text" | "array" | "flag";
   initial?: string;
   axis?: boolean;
-  stride?: { width: Extent; inner: Extent; factor?: number };
+  stride?: { width: Dimension; inner: Dimension; factor?: number };
+  minimum?: Dimension[];
+  imported?: { value: string; origin: string };
+  host?: { origin: string; value?: string; axis?: string; tiers?: [number, string][] };
+  alternate?: number;
   elementStride?: Extent[];
   controlShape?: { size: Extent; extra: number; fallback?: Extent }[];
 };
@@ -109,6 +114,7 @@ function inputLayouts(
   matched: { id: string; call: Node }[],
 ) {
   const aliases = new Map<string, Extent>();
+  const definitions = new Map<string, Node>();
   const products = new Map<string, { size: Extent; factor: number }>();
   const alternatives = new Map<string, { size: Extent; fallback: Extent }>();
   function extent(s: string): Extent | undefined {
@@ -121,6 +127,7 @@ function inputLayouts(
     for (const [i, target] of left.entries()) {
       const key = text(target),
         v = values[i];
+      if (left.length === right.length) definitions.set(key, right[i]);
       products.delete(key);
       alternatives.delete(key);
       if (left.length === right.length && right[i].name === "BinaryExpression") {
@@ -143,8 +150,48 @@ function inputLayouts(
   }
   const axes = new Set<Extent>(),
     ambiguous = new Set<string>();
-  const tuple = (n?: Node) =>
-    n && ["TupleExpression", "ArrayExpression"].includes(n.name) ? items(n).map(([v]) => text(v)) : [];
+  const terms = new Map<string, Node>();
+  const tuple = (n?: Node) => {
+    for (let pass = 0; n && pass < 12 && n.name === "VariableName"; pass++) n = definitions.get(text(n));
+    if (!n || !["TupleExpression", "ArrayExpression"].includes(n.name)) return [];
+    return items(n).map(([v]) => {
+      if (v.name === "BinaryExpression" || v.name === "ParenthesizedExpression") terms.set(text(v), v);
+      return text(v);
+    });
+  };
+  function dimension(key: string, node?: Node): Dimension | undefined {
+    let budget = 48;
+    function expand(n: Node): Dimension | undefined {
+      if (--budget < 0) return;
+      const simple = extent(text(n));
+      if (simple !== undefined) return simple;
+      const ref = definitions.get(text(n));
+      if (ref) return expand(ref);
+      const [a, op, b] = children(n);
+      if (n.name === "ParenthesizedExpression" && op) return expand(op);
+      if (n.name !== "BinaryExpression" || !b || !["+", "-", "*", "//"].includes(text(op))) return;
+      const left = expand(a),
+        right = expand(b);
+      if (left !== undefined && right !== undefined) return { op: text(op), left, right };
+    }
+    const def = node ?? definitions.get(key) ?? terms.get(key);
+    return extent(key) ?? (def && expand(def));
+  }
+  for (let scope: Node | null = entry; scope; scope = scope.parent) {
+    if (scope.name !== "FunctionDefinition") continue;
+    for (const statement of body(scope).getChildren("AssertStatement")) {
+      if (scope !== entry && statement.from > entry.from) continue;
+      const test = statement.getChild("BinaryExpression");
+      if (!test) continue;
+      const [a, sign, b] = children(test);
+      if (!b || !["<", "<=", ">", ">="].includes(text(sign))) continue;
+      const [upper, lower] = text(sign).startsWith("<") ? [b, a] : [a, b];
+      const field = fields.get(text(upper));
+      const bound = dimension(text(lower), lower);
+      if (field?.kind !== "number" || bound === undefined) continue;
+      (field.minimum ??= []).push(text(sign).length === 1 ? { op: "+", left: bound, right: 1 } : bound);
+    }
+  }
   const layouts = params(entry).flatMap((p) => {
     const call = p.find((n) => n.name === "TypeDef")?.getChild("CallExpression");
     return call && /^T\.(?:StridedTensor|Tensor|Buffer)$/.test(text(call.firstChild!))
@@ -192,14 +239,15 @@ function inputLayouts(
       const last = i === strides.length - 1;
       const outer = products.get(shape[i + 1]),
         nested = products.get(strides[i + 1]);
-      const width = last ? 1 : (outer?.size ?? extent(shape[i + 1])),
-        inner = last ? 1 : (nested?.size ?? extent(strides[i + 1]));
+      const width = last ? 1 : (outer?.size ?? dimension(shape[i + 1])),
+        inner = last ? 1 : (nested?.size ?? dimension(strides[i + 1]));
       const factor = (outer?.factor ?? 1) * (nested?.factor ?? 1);
       if (
         width === undefined ||
         inner === undefined ||
         (f.stride &&
-          (width !== f.stride.width || inner !== f.stride.inner || factor !== (f.stride.factor ?? 1)))
+          JSON.stringify([width, inner, factor]) !==
+            JSON.stringify([f.stride.width, f.stride.inner, f.stride.factor ?? 1]))
       )
         ambiguous.add(symbol);
       else f.stride = { width, inner, ...(factor !== 1 ? { factor } : {}) };

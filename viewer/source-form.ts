@@ -12,6 +12,10 @@ import { inputPanel } from "./input-panel.ts";
 import { hasEngineScopes } from "../collector/structure.ts";
 import { showStructure } from "./structure-pane.ts";
 import { showCross } from "./cross-pane.ts";
+import { inputModules, withInputContext } from "../collector/input-context.ts";
+import { inspectPython } from "../collector/python.ts";
+import { crossBundle } from "../collector/cross-input.ts";
+import { scenarioPicker } from "./scenario-picker.ts";
 function fieldLabel(name: string, c: HTMLInputElement | HTMLSelectElement) {
   const label = node("label", "", name);
   c.setAttribute("aria-label", name);
@@ -197,13 +201,77 @@ export function sourceForm(
   );
   root.append(form);
   let bound: BoundField[] = [];
+  const trials = scenarioPicker();
+  panel.root.before(trials.root);
+  const context = node("details", "input-context");
+  context.append(node("summary", "", "Imports & host files"));
+  for (const [i, source] of (other ? [draft, other] : [draft]).entries()) {
+    const pickFiles = node("input");
+    pickFiles.type = "file";
+    pickFiles.multiple = true;
+    pickFiles.accept = ".py";
+    const label = (other ? (i ? "B · " : "A · ") : "") + "Attach Python modules";
+    pickFiles.setAttribute("aria-label", label);
+    const modules = inputModules(source.file);
+    const hint = node(
+      "p",
+      "hint",
+      modules.length
+        ? "Imports · " + modules.join(", ")
+        : "Optional · add the Python file that calls the kernel.",
+    );
+    pickFiles.onchange = async () => {
+      const id = ++pending;
+      try {
+        const list = Array.from(pickFiles.files ?? []);
+        if (!list.length) return;
+        if (
+          list.length > 8 ||
+          list.reduce((s, f) => s + f.size, 0) > 1048576 ||
+          list.some((f) => !f.name.endsWith(".py"))
+        )
+          throw Error("Select up to eight Python modules totalling 1 MiB.");
+        const helpers = await Promise.all(list.map(async (f) => ({ name: f.name, raw: await f.text() })));
+        if (id !== pending || !form.isConnected || !form.closest("dialog")?.open) return;
+        const modules = [
+          ...(source.modules ?? []).filter((m) => !helpers.some((h) => h.name === m.name)),
+          ...helpers,
+        ];
+        const derived = withInputContext(inspectPython(source.file.raw), source.name, modules);
+        const keep = Object.fromEntries(
+          Object.entries(defaults()).filter(([key]) => panel.protectedValue(key)),
+        );
+        const next = {
+          ...draft,
+          index: pick.selectedIndex,
+          swap,
+          edited: Object.keys(keep),
+          defaults: Object.keys(keep).length ? keep : undefined,
+          sheet: editor?.sheet,
+          launch: { chip: chips[chip.selectedIndex], block: block.valueAsNumber, inputs: {} },
+          other: other && { ...other, index: second.selectedIndex },
+        };
+        Object.assign(i && next.other ? next.other : next, { file: derived, modules });
+        reopen(next);
+      } catch (e) {
+        err.textContent = (e as Error).message;
+      }
+    };
+    context.append(hint, box("structure-top", node("span", "", label), pickFiles));
+  }
+  note.after(context);
+  const facts = node("p", "hint");
+  context.append(facts);
   function render(saved: boolean, restore = true) {
+    trials.clear();
+    checking++;
     err.textContent = "";
     structural.replaceChildren();
     const split =
       hasEngineScopes(file, current()) ||
       !!(other && hasEngineScopes(other.file, other.file.kernels[second.selectedIndex]));
     form.classList.toggle("split-source", split);
+    context.hidden = split;
     if (split) {
       structural.append(
         node(
@@ -224,7 +292,7 @@ export function sourceForm(
             "border",
           ),
         );
-      const a = { file, index: pick.selectedIndex, name, ref: draft.ref };
+      const a = { ...draft, index: pick.selectedIndex };
       const b = other && { ...other, index: second.selectedIndex };
       const left = hasEngineScopes(file, current()),
         right = b && hasEngineScopes(b.file, b.file.kernels[b.index]);
@@ -263,6 +331,40 @@ export function sourceForm(
     }
     sides();
     editor?.reset(bound, saved ? draft.sheet : undefined, (k) => (edits.has(k) ? defaults()[k] : undefined));
+    const imports = bound.filter((f) => f.imported);
+    const host = bound.filter((f) => f.host);
+    const unresolved = inputModules(file).filter((n) => !draft.modules?.some((m) => m.name === n));
+    context.querySelector("summary")!.textContent =
+      "Imports & host files" +
+      (imports.length ? " · " + imports.length + " constants" : "") +
+      (host.length ? " · " + host.length + " host hints" : "") +
+      (unresolved.length ? " · " + unresolved.length + " not attached" : "");
+    facts.textContent = bound
+      .flatMap((f) =>
+        f.imported
+          ? [f.name + " = " + f.imported.value + " · " + f.imported.origin]
+          : f.host
+            ? [f.name + " · " + f.host.origin]
+            : [],
+      )
+      .join(" / ");
+    if (!other && !run.disabled && bound.length && !(saved && draft.defaults) && !panel.hasLocal())
+      void checkShapes();
+  }
+  let checking = 0;
+  async function checkShapes() {
+    const id = ++checking;
+    run.disabled = true;
+    await trials.check(
+      crossBundle(file, pick.selectedIndex),
+      chip.value as (typeof chips)[number],
+      (sample) => {
+        panel.sample(sample);
+        block.value = String(sample.block);
+        clearIssue();
+      },
+    );
+    if (id === checking && !form.classList.contains("split-source")) run.disabled = false;
   }
   pick.onchange = () => {
     const i = other?.file.kernels.findIndex((t) => t.name === current().name) ?? -1;
@@ -283,6 +385,8 @@ export function sourceForm(
     }
   }
   form.oninput = () => {
+    trials.clear();
+    if (!form.classList.contains("split-source") && bound.length) run.disabled = false;
     if (!run.disabled) clearIssue();
   };
   function showIssue(error: Error) {

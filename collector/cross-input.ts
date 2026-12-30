@@ -126,6 +126,13 @@ export function crossBundle(file: SourceFile, index: number, helpers: Companion[
       throw err;
     }
   };
+  const original = file.kernels[index];
+  for (const f of combined.kernels[index].fields) {
+    const source = original.fields.find((field) => field.name === f.name);
+    if (source?.host) f.host = source.host;
+    if (source?.imported) f.imported = source.imported;
+    if (source?.alternate) f.alternate = source.alternate;
+  }
   return { file: { ...combined, fail }, k: combined.kernels[index], where };
 }
 export type CrossBundle = ReturnType<typeof crossBundle>;
@@ -201,8 +208,11 @@ export function trialLaunch(file: SourceFile, k: Kernel, chip: Chip) {
     /\bT\.Kernel\(\s*launch_blocks\b/.test(file.text(k.entry))
   )
     initial.launch_blocks = String(Math.min(profile(chip).cores, Math.max(1, Number(context.tokens))));
-  for (const [key, v] of suggestions(plan.fields, context, chip, true))
-    if (Object.hasOwn(initial, key) && !plan.seeds.has(key)) initial[key] = v;
+  const protectedInputs = new Set(
+    [...plan.seeds].filter(([, s]) => s.origin !== "Example").map(([key]) => key),
+  );
+  for (const [key, v] of suggestions(plan.fields, context, chip, true, protectedInputs))
+    if (Object.hasOwn(initial, key) && !protectedInputs.has(key)) initial[key] = v;
   const result = Object.fromEntries(
     plan.fields.map((f) => [f.name, read(f, initial[f.name])]),
   ) as CrossInputs;
@@ -238,6 +248,11 @@ export function trialLaunch(file: SourceFile, k: Kernel, chip: Chip) {
       if (prior.getChild("Body")?.getChild("ReturnStatement")) result[match[1]] = null;
     }
   }
+  const actual = Object.fromEntries(Object.entries(result).map(([k, v]) => [k, String(v)]));
+  const generated = suggestions(plan.fields, actual, chip, true);
+  for (const field of plan.fields)
+    if (field.stride && !plan.seeds.has(field.name) && generated.has(field.name))
+      result[field.name] = Number(generated.get(field.name));
   for (const [key, v] of Object.entries(result)) {
     if (!Array.isArray(v) || v.some(Boolean)) continue;
     if (/(^|_)indices(_|$)/i.test(key)) result[key] = v.map((_, i) => i + 1);

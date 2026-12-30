@@ -7,6 +7,7 @@ import { FlowPanel, type FlowState } from "./operator.ts";
 import { MixedPanel, type MixedState } from "./mixed.ts";
 import { isTir, mapping } from "./tir.ts";
 import { inspectPython } from "../collector/python.ts";
+import { inputModules, withInputContext } from "../collector/input-context.ts";
 import { sourceForm } from "./source-form.ts";
 import {
   analyzeDraft,
@@ -2132,9 +2133,33 @@ picker.openSources = async (sources, signal, shared, progress = () => {}) => {
   const id = ++request;
   const alive = () => id === request && !signal.aborted;
   const loaded = await Promise.all(
-    sources.map(async ({ file, ref }) => {
+    sources.map(async ({ file, ref, neighbors = [] }) => {
       try {
-        return { ...(await readSource(file)), ref, revision: ref.sha };
+        const side = await readSource(file);
+        const needsContext = !shared || Object.keys(shared.values).some((key) => /^[AB]\./.test(key));
+        if (needsContext && picker.readHelpers) {
+          const imports = inputModules(side.file);
+          const stem = ref.path.split("/").at(-1)!.replace(/\.py$/, "").split("_");
+          const hosts = [...new Set(neighbors)]
+            .filter((n) => !imports.includes(n) && n !== "__init__.py")
+            .sort(
+              (a, b) => stem.filter((w) => b.includes(w)).length - stem.filter((w) => a.includes(w)).length,
+            )
+            .slice(0, 3);
+          const names = [...imports, ...hosts];
+          if (names.length) {
+            const modules = await picker.readHelpers(ref, names, signal);
+            signal.throwIfAborted();
+            return {
+              ...side,
+              file: withInputContext(side.file, file.name, modules),
+              modules,
+              ref,
+              revision: ref.sha,
+            };
+          }
+        }
+        return { ...side, ref, revision: ref.sha };
       } catch (e) {
         throw Error(file.name + " · " + (e as Error).message);
       }

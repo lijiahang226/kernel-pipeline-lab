@@ -37,7 +37,8 @@ const torchAliases = new Map(
   }),
 );
 export const product = (ns: number[]) => ns.reduce((a, b) => a * b, 1);
-export function argumentsOf(file: SourceFile, n: Node) {
+type Syntax = Pick<SourceFile, "text" | "fail">;
+export function argumentsOf(file: Syntax, n: Node) {
   const pos: Node[] = [],
     kw = new Map<string, Node>();
   for (const p of items(n.getChild("ArgList")!)) {
@@ -48,7 +49,7 @@ export function argumentsOf(file: SourceFile, n: Node) {
   }
   return { op: file.text(n.firstChild!), pos, kw };
 }
-export function expressions(file: SourceFile, inputs: Inputs) {
+export function expressions(file: Syntax, inputs: Inputs) {
   const { text, fail } = file;
   const hooks: {
     macro?: (n: Node, e: Env, op: string) => Value | undefined;

@@ -30,6 +30,12 @@ Choose an Ascend 950DT (36, 32 or 28 Cube cores) or 950PR (32 or 28) configurati
 
 ## Shape & constants
 
+For GitHub sources the viewer can read named sibling imports and up to three nearby changed Python files at the same revision. Local analysis reads only the files you select. Use **Imports & host files** to add definitions or a caller. Each version accepts up to eight modules totalling 1 MiB. Python never runs. The parser recognizes simple scalar expressions, named imports, some factory calls, early returns and ordered `NamedTuple` tables. Check the source when a value depends on a runtime dispatch or an unsupported expression.
+
+**Trial shapes** checks a small set of examples for a fresh single source. **Initial** uses inferred settings. **Longer**, **Boundary** and **Grid** vary the work size. **Branch** tries to reach a path guarded by an input threshold. The selection favors samples without errors, computation, input transfers and active blocks. Estimated time and bubble percentage do not affect selection. Each trial probes up to four logical blocks. **Partial** identifies an unresolved block and the viewer may show another block. A successful sample does not establish full grid coverage, a valid host launch or numerical correctness.
+
+The viewer leaves saved inputs and paired workloads in place. Check inferred strides and control arrays after changing a shape. If two revisions import different values for the same constant, the form separates them as **A** and **B**. Verify that the two workloads are comparable.
+
 Start with the filled count. **Default** and **Call** show the source line. **Example** marks a trial value. **Chip** and **Derived** update with the target and shape. Expand **More inputs** to check constants and control arrays. A filled form can still contain assumptions. Check the generated strides against your layout and replace synthetic control arrays when the execution path matters.
 
 **Fill all blanks** completes every empty field and keeps your entries. It tries source values, constraints and shape calculations first. Check **Trial** values before analyzing a real workload. These can include generic numbers, text and zero-filled control arrays. Unknown sizes and arrays above 4,096 entries get a single zero placeholder. A placeholder may need replacing before analysis can run. Conflicting requirements across two files still appear as warnings.

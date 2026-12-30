@@ -53,6 +53,11 @@ export function sourceHints(side: SourceSide) {
       else env.delete(text(t));
     }
   }
+  for (const f of fields.values()) {
+    if (!f.imported) continue;
+    const value = f.kind === "text" ? f.imported.value : Number(f.imported.value);
+    env.set(f.name, value);
+  }
   const globals = root.getChildren("AssignStatement");
   for (const n of globals) if (n.from < target.from) bind(n);
   const constants = new Map(env);
@@ -116,6 +121,28 @@ export function sourceHints(side: SourceSide) {
       origin: "Branch L" + line(parts[1]),
     });
   }
+  // An earlier factory return may make the selected entry unreachable with the declared defaults.
+  if (factory)
+    for (const branch of body(factory).getChildren("IfStatement")) {
+      if (branch.from >= entry.from || branch.getChildren("Body").length !== 1) continue;
+      const arm = branch.getChild("Body")!;
+      if (!arm.getChild("ReturnStatement")) continue;
+      const inside = entry.from >= arm.from && entry.to <= arm.to;
+      if (!inside && branch.to > entry.from) continue;
+      const condition = children(branch)[1];
+      const test = /^(not\s+)?(\w+)(?:\s*(==|!=)\s*(\d+))?$/.exec(text(condition));
+      if (!test) continue;
+      const f = fields.get(test[2]),
+        origin = "Branch L" + line(condition);
+      if (!f) continue;
+      if (!test[3] && f.kind === "flag")
+        defaults.set(f.name, { value: inside !== !!test[1] ? "True" : "False", origin });
+      if (test[3] && f.kind === "number" && !test[1]) {
+        if (inside === (test[3] === "==")) constrain(f.name, [test[4]]);
+        else if (test[4] === "1")
+          defaults.set(f.name, { value: String(f.alternate && f.alternate > 1 ? f.alternate : 2), origin });
+      }
+    }
   const formal = params(target);
   const keys = formal.map((p) => text(p[0]));
   const cutoff = keys.indexOf("*");
@@ -134,7 +161,6 @@ export function sourceHints(side: SourceSide) {
     walk(root, (n) => {
       if (
         calls.length >= 12 ||
-        n.from === target.from ||
         /^(FunctionDefinition|ClassDefinition|LambdaExpression|ForStatement|.*ComprehensionExpression)$/.test(
           n.name,
         )
@@ -174,5 +200,10 @@ export function sourceHints(side: SourceSide) {
       unique.add(id);
       calls.push({ origin: "Call L" + line(n), values: Object.fromEntries(values) });
     });
+  for (const f of fields.values()) {
+    if (f.imported) defaults.set(f.name, f.imported);
+    else if (f.host?.value !== undefined && !defaults.get(f.name)?.origin.startsWith("Branch"))
+      defaults.set(f.name, { value: f.host.value, origin: f.host.origin });
+  }
   return { defaults, allowed, calls, env: constants, multiples };
 }

@@ -12,24 +12,28 @@ export function bindFields(a: Field[], b: Field[]): BoundField[] {
   };
   const bound: BoundField[] = a.map((f) => {
     const g = b.find((t) => t.name === f.name) ?? (unique(a, f.name) && unique(b, f.name));
+    if (g && f.imported?.value !== g.imported?.value) return { ...f, name: "A." + f.name, left: f.name };
     if (g && g.kind !== f.kind)
       throw Error("Different input types for " + f.name + ". Choose compatible kernels.");
     const field: BoundField = { ...f, initial: f.initial ?? g?.initial, left: f.name, right: g?.name };
+    if (g && JSON.stringify(f.host) !== JSON.stringify(g.host)) delete field.host;
+    if (g && JSON.stringify(f.minimum) !== JSON.stringify(g.minimum)) delete field.minimum;
     if (g?.axis) field.axis = true;
     if (g?.controlShape && !field.controlShape) field.controlShape = g.controlShape;
     if (g?.stride && !field.stride) field.stride = g.stride;
-    if (
-      field.axis ||
-      (g?.stride &&
-        f.stride &&
-        (g.stride.width !== f.stride.width ||
-          g.stride.inner !== f.stride.inner ||
-          g.stride.factor !== f.stride.factor))
-    )
+    if (field.axis || (g?.stride && f.stride && JSON.stringify(g.stride) !== JSON.stringify(f.stride)))
       delete field.stride;
     return field;
   });
-  for (const g of b) if (!bound.some((x) => x.right === g.name)) bound.push({ ...g, right: g.name });
+  for (const g of b)
+    if (!bound.some((x) => x.right === g.name)) {
+      const split = bound.some(
+        (x) => x.left?.toLowerCase() === g.name.toLowerCase() && x.name === "A." + x.left,
+      );
+      bound.push({ ...g, name: split ? "B." + g.name : g.name, right: g.name });
+    }
+  if (new Set(bound.map((f) => f.name)).size !== bound.length)
+    throw Error("Ambiguous input names across versions.");
   return bound;
 }
 

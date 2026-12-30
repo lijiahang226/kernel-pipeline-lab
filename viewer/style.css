@@ -654,6 +654,14 @@ dialog:has(.structure-view){width:min(1050px,97vw);max-height:95dvh}
 .cross-pane .structure-top select{width:auto}
 .cross-inputs .hint{overflow-wrap:anywhere}
 .cross-inputs .hint:empty{display:none}
+.input-context{margin:8px 0 12px;font-size:13px;overflow-wrap:anywhere}
+.input-context summary{color:var(--secondary);cursor:pointer}
+.input-context input{max-width:100%}
+.input-context .hint:empty{display:none}
+.trial-choices{margin-bottom:12px;overflow-wrap:anywhere}
+.trial-choices .sample-status{font-size:12px}
+.trial-choices .input-attention{color:#a53520}
+.input-panel small{overflow-wrap:anywhere}
 .cross-result .structure-top select{min-width:min(100%,240px)}
 .cross-pane .structure-top input[type=number]{width:70px;padding:6px}
 .cross-pane .structure-top input[type=file]{min-width:0;max-width:100%}

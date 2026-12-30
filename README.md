@@ -23,7 +23,7 @@ Paste a public GitHub pull request or commit URL into the [online viewer](https:
 
 To reopen a link shared before the rename, paste the full URL into the [KernelTempo viewer](https://lijiahang226.github.io/kerneltempo/) and choose **Open analysis**.
 
-Use **Fill all blanks** to complete missing inputs. Check **Example** and **Trial** values before using the estimates. **More inputs** reveals constants and generated control arrays. **Save defaults** remembers the chip and changed scalars in this browser for the same files and kernel. **Forget** removes that preset. [Input guide](docs/OFFLINE.md#shape--constants)
+For a single kernel, **Trial shapes** checks a few input sets and shows how many sampled blocks have work. Select a different trial to inspect another path. Check **Imports & host files** for the source of inferred values or attach local Python modules. Review **Example** and **Trial** values before using the estimates. **Fill all blanks** completes missing inputs. **Save defaults** remembers the chip and changed scalars for the same files and kernel in this browser. [Input guide](docs/OFFLINE.md#shape--constants)
 
 Local files stay in the browser. Public links load repository names, revisions and file paths through the [optional Cloudflare Worker](worker/README.md) or directly from GitHub in standalone builds. The Worker uses a dedicated OAuth app to read public data. It never needs your GitHub login. Inspect reports and agent briefs before sharing them. They can include identifiers, shape values, source locations and imported measurements.
 

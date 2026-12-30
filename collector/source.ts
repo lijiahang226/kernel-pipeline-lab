@@ -1039,8 +1039,7 @@ export async function analyzePython(
     footprints.push(footprint);
     positions.push(position);
   }
-  if (!steps.length)
-    throw new IdleBlock("No active operations in this block. Select a different block or shape.");
+  if (!steps.length) throw new IdleBlock(blocks);
   await Promise.all(hashes);
   const regions = partitionCopies(
     [...tensors.values()].filter((t) => used.has(t.id)).map(({ shape, ...b }) => b),
@@ -1090,7 +1089,13 @@ export async function analyzePython(
   return f;
 }
 
-class IdleBlock extends Error {}
+export class IdleBlock extends Error {
+  blocks: number;
+  constructor(blocks: number) {
+    super("No active operations in this block. Select a different block or shape.");
+    this.blocks = blocks;
+  }
+}
 export async function analyzeGrid(
   file: SourceFile,
   k: Kernel,

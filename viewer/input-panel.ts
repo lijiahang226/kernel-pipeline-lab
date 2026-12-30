@@ -6,6 +6,7 @@ import type { SourceDraft, InputSource } from "./source-session.ts";
 import { loadPreset, presetKey, scalarValues } from "./input-presets.ts";
 import type { shapeEditor } from "./shape-editor.ts";
 import { node, box, btn } from "./widgets.ts";
+import type { Sample } from "../collector/scenarios.ts";
 
 export function inputPanel(
   chip: () => Launch["chip"],
@@ -188,8 +189,9 @@ export function inputPanel(
       if (!edits.has(key)) {
         if (generated.has(key)) {
           input.value = generated.get(key)!;
-          sources.set(key, coreField.test(key) ? "Chip" : "Derived");
-        } else if (sources.get(key) === "Derived") {
+          const field = plan.fields.find((f) => f.name === key)!;
+          sources.set(key, field.host?.tiers ? field.host.origin : coreField.test(key) ? "Chip" : "Derived");
+        } else if (sources.get(key) === "Derived" || sources.get(key)?.startsWith("Host table")) {
           input.value = "";
           sources.delete(key);
         }
@@ -223,7 +225,11 @@ export function inputPanel(
       if (misaligned) problems.push(key + " must be a multiple of " + divisor);
       const literal = f.kind === "flag" && /^[01]$/.test(value) ? (value === "1" ? "True" : "False") : value;
       const problem = allowed && !allowed.includes(literal);
-      badge.textContent = !value ? "Required" : manual.has(key) ? "Edited" : (sources.get(key) ?? "Saved");
+      const source = sources.get(key) ?? "Saved";
+      badge.textContent = !value ? "Required" : manual.has(key) ? "Edited" : source.split(" · ")[0];
+      badge.title = source;
+      if (f.imported && value !== f.imported.value)
+        problems.push(key + " differs from " + f.imported.origin + " (" + f.imported.value + ")");
       badge.className =
         !value || problem || misaligned ? "input-attention" : manual.has(key) ? "input-edited" : "";
       if (!value) pending.push(key);
@@ -308,6 +314,7 @@ export function inputPanel(
     info.hidden = more.hidden = quick.hidden = true;
     labels.clear();
     inputs.clear();
+    assumed.clear();
     edits.clear();
     manual.clear();
     sources.clear();
@@ -364,7 +371,8 @@ export function inputPanel(
       } else if (draft?.edited?.includes(key)) {
         edits.add(key);
         manual.add(key);
-      } else if (seed && auto.has(key) && seed.origin !== "Example" && saved === undefined) edits.add(key);
+      } else if (seed && !f.host?.tiers && auto.has(key) && seed.origin !== "Example" && saved === undefined)
+        edits.add(key);
       const label = node("label", "", key);
       const badge = node("small");
       label.append(badge, input);
@@ -412,5 +420,44 @@ export function inputPanel(
     refresh();
     return plan.fields;
   }
-  return { root, reset, edits, defaults, sides, refresh, field: (key: string) => inputs.get(key) };
+  const assumed = new Set<string>();
+  function sample(choice: Sample) {
+    for (const key of assumed) if (!manual.has(key)) edits.delete(key);
+    assumed.clear();
+    const suggested = choice.inputs;
+    const formatted = Object.fromEntries(
+      Object.entries(suggested).map(([key, v]) => [key, Array.isArray(v) ? JSON.stringify(v) : String(v)]),
+    );
+    const automatic = suggestions(plan.fields, formatted, chip(), mixed);
+    for (const f of plan.fields) {
+      const key = f.name,
+        input = inputs.get(key)!;
+      if (!Object.hasOwn(suggested, key) || manual.has(key) || edits.has(key)) continue;
+      const same = input.value && JSON.stringify(read(f, input.value)) === JSON.stringify(suggested[key]);
+      if (!same) {
+        input.value = f.kind === "flag" ? (Number(suggested[key]) ? "True" : "False") : formatted[key];
+        sources.set(key, "Trial");
+      }
+      if (
+        (automatic.has(key) && automatic.get(key) !== formatted[key]) ||
+        (f.kind === "array" && !automatic.has(key) && formatted[key] !== trialControl(f, formatted))
+      ) {
+        assumed.add(key);
+        edits.add(key);
+      }
+    }
+    refresh();
+  }
+  return {
+    root,
+    reset,
+    edits,
+    defaults,
+    sides,
+    refresh,
+    sample,
+    protectedValue: (key: string) => manual.has(key) || sources.get(key) === "Local",
+    hasLocal: () => [...sources.values()].includes("Local"),
+    field: (key: string) => inputs.get(key),
+  };
 }

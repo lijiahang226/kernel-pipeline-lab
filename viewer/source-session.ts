@@ -5,7 +5,11 @@ import type { Ref } from "./github.ts";
 import type { MixedState } from "./mixed.ts";
 import type { Tir } from "./tir.ts";
 
-export type InputSource = SourceSide & { ref?: Ref; digest?: string };
+export type InputSource = SourceSide & {
+  ref?: Ref;
+  digest?: string;
+  modules?: { name: string; raw: string }[];
+};
 export interface SourceDraft extends InputSource {
   other?: InputSource;
   swap?: boolean;
@@ -31,7 +35,7 @@ export type SharedAnalysis = {
 export type SourcePicker = HTMLInputElement & {
   readHelpers?: (ref: Ref, names: string[], signal: AbortSignal) => Promise<{ name: string; raw: string }[]>;
   openSources(
-    sources: { file: File; ref: Ref; side: "Before" | "After" }[],
+    sources: { file: File; ref: Ref; side: "Before" | "After"; neighbors?: string[] }[],
     signal: AbortSignal,
     share?: SharedAnalysis,
     progress?: (n: number) => void,

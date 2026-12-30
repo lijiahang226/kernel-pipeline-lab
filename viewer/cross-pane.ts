@@ -13,6 +13,8 @@ import { bindFields } from "../collector/source-pair.ts";
 import { chips, chipLabel, hasSpecs, type Chip } from "../collector/source-settings.ts";
 import { SourceIssue } from "../collector/python.ts";
 import type { InputSource, SourcePicker } from "./source-session.ts";
+import { scenarioPicker } from "./scenario-picker.ts";
+import { withInputContext } from "../collector/input-context.ts";
 import { box, btn, node } from "./widgets.ts";
 import { crossDashboard } from "./cross-dashboard.ts";
 
@@ -58,7 +60,17 @@ export function showCross(form: HTMLFormElement, target: string, first: Source, 
   }
   const reset = (preserve = false) => {
     bundles = [];
-    bundles = sources.map((s, i) => side(i, () => crossBundle(s.file, s.index, files[i])));
+    bundles = sources.map((s, i) =>
+      side(i, () => {
+        const imports = helperNames(s.file);
+        const file = withInputContext(s.file, s.name, files[i]);
+        return crossBundle(
+          file,
+          s.index,
+          files[i].filter((h) => imports.includes(h.name)),
+        );
+      }),
+    );
     const previous = preserve && edited ? scenario() : undefined;
     const bound = fields();
     let values: CrossInputs = {};
@@ -198,6 +210,7 @@ export function showCross(form: HTMLFormElement, target: string, first: Source, 
   const controls: HTMLInputElement[] = [];
   const refreshHints: (() => void)[] = [];
   const resetButton = btn("Reset suggestions", () => refresh(false));
+  const trials = scenarioPicker();
   function busy(value: boolean) {
     for (const control of [submit, chip, block, input, resetButton, ...controls]) control.disabled = value;
   }
@@ -209,7 +222,22 @@ export function showCross(form: HTMLFormElement, target: string, first: Source, 
     try {
       reset(preserve);
       submit.disabled = false;
-      run(!edited);
+      trials.clear();
+      if (!second && !edited) {
+        busy(true);
+        let selected = false;
+        void trials
+          .check(bundles[0], chip.value as Chip, (sample) => {
+            selected = true;
+            input.value = JSON.stringify(sample.inputs, null, 2);
+            block.value = String(sample.block);
+            run(true);
+          })
+          .finally(() => {
+            busy(false);
+            if (!selected && !signal.aborted && host.isConnected) run(true);
+          });
+      } else run(!edited);
     } catch (e) {
       submit.disabled = !bundles.length;
       fail(e);
@@ -218,13 +246,14 @@ export function showCross(form: HTMLFormElement, target: string, first: Source, 
   async function start() {
     const missing: string[] = [];
     busy(true);
-    for (const [i, { ref, file }] of sources.entries()) {
+    for (const [i, { ref, file, modules }] of sources.entries()) {
+      if (modules) files[i] = downloaded[i] = modules;
       if (!reader || !ref) continue;
       const names = siblingNames(file).filter((name) => name !== ref.path.split("/").at(-1));
       if (!names.length) continue;
       status.textContent = "Reading sibling modules at " + ref.sha.slice(0, 10) + "…";
       try {
-        files[i] = downloaded[i] = await reader(ref, names, signal);
+        if (!modules) files[i] = downloaded[i] = await reader(ref, names, signal);
       } catch {
         if (signal.aborted) return;
       }
@@ -262,8 +291,12 @@ export function showCross(form: HTMLFormElement, target: string, first: Source, 
       busy(true);
       try {
         const list = Array.from(helpers.files ?? []);
-        if (list.length > 8 || list.reduce((v, f) => v + f.size, 0) > 1024 * 1024)
-          throw Error("Select up to eight imported helpers totalling 1 MiB.");
+        if (
+          list.length > 8 ||
+          list.some((f) => !f.name.endsWith(".py")) ||
+          list.reduce((v, f) => v + f.size, 0) > 1024 * 1024
+        )
+          throw Error("Select up to eight Python modules totalling 1 MiB.");
         const added = await Promise.all(list.map(async (f) => ({ name: f.name, raw: await f.text() })));
         if (signal.aborted || !host.isConnected) return;
         files[i] = [...downloaded[i].filter((f) => !added.some((a) => a.name === f.name)), ...added];
@@ -283,17 +316,25 @@ export function showCross(form: HTMLFormElement, target: string, first: Source, 
       constants[i],
       box(
         "structure-top",
-        node("b", "", (second ? sideName(i) + " · " : "") + "Imported .py helpers"),
+        node("b", "", (second ? sideName(i) + " · " : "") + "Imports & host files"),
         helpers,
       ),
     );
   }
   input.oninput = () => {
+    trials.clear();
     edited = true;
     invalidate();
   };
-  block.oninput = invalidate;
-  chip.onchange = invalidate;
+  block.oninput = () => {
+    trials.clear();
+    invalidate();
+  };
+  chip.onchange = () => {
+    trials.clear();
+    if (edited) invalidate();
+    else refresh(false);
+  };
   const back = btn(
     "Back to inputs",
     () => {
@@ -321,7 +362,7 @@ export function showCross(form: HTMLFormElement, target: string, first: Source, 
         sources.map((s, i) => sideName(i) + " · " + s.name + " · " + entries[i].name).join("    /    "),
       ),
     );
-  host.append(status, panel, err, result);
+  host.append(status, trials.root, panel, err, result);
   form.hidden = true;
   form.after(host);
   dialog.scrollTop = 0;

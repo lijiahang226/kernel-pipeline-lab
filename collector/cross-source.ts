@@ -144,11 +144,37 @@ export function simulateCross(
       return fail(shapeNode ?? n, "Expected a non-empty shape for " + name);
     const axis = shape.findIndex((d) => !Number.isSafeInteger(d) || d <= 0);
     if (axis >= 0) return dimensionError(name, shapeNode ?? n, axis, shape[axis], e);
+    const source = kw.get("data")?.firstChild;
+    const original = alias ?? (source ? tensor(source, e) : null);
     const dtypeNode = kw.get("dtype") ?? pos[op === "T.StridedTensor" || view ? 2 : 1];
     const dtype = dtypeNode && dtypeNode.name !== "None" ? String(value(dtypeNode, e)) : alias?.dtype;
     if (!dtype) return fail(dtypeNode ?? n, "Missing data type for " + name);
     const width = widths.get(dtype);
     if (!width) return fail(dtypeNode ?? n, "Unsupported data type " + dtype + " for " + name);
+    if (op === "T.StridedTensor") {
+      const arg = kw.get("strides") ?? pos[1];
+      if (!arg) return fail(n, "Missing strides for " + name);
+      const strides = value(arg, e);
+      if (!Array.isArray(strides) || shape.length !== strides.length)
+        return fail(arg, "Check the stride rank of " + name);
+      for (let i = strides.length - 1; i >= 0; i--) {
+        const min = original ? 0 : i === strides.length - 1 ? 1 : strides[i + 1] * shape[i + 1];
+        if (!Number.isSafeInteger(strides[i]) || strides[i] < min) {
+          const tuple = definitions.get(text(arg)) ?? arg;
+          const dim = items(tuple)[i]?.[0] ?? arg;
+          return fail(
+            dim,
+            name + ".strides[" + i + "] must be at least " + min + ". Got " + strides[i] + ".",
+            text(dim),
+            definitions,
+          );
+        }
+      }
+      // A view of existing storage can expose overlapping windows without allocating them twice.
+      const end = 1 + strides.reduce((offset, step, i) => offset + (shape[i] - 1) * step, 0);
+      if (!Number.isSafeInteger(end * width) || (original && end * width > original.bytes))
+        return fail(arg, "The strided view of " + name + " exceeds its backing storage.");
+    }
     const bytes = product(shape) * width;
     if (!Number.isSafeInteger(bytes))
       return fail(shapeNode ?? n, "Buffer size exceeds the safe range for " + name);
@@ -170,8 +196,6 @@ export function simulateCross(
           alias.bytes +
           " bytes.",
       );
-    const source = kw.get("data")?.firstChild;
-    const original = alias ?? (source ? tensor(source, e) : null);
     const space =
       original?.space ??
       (op.startsWith("T.alloc_") ? op.slice(8).toUpperCase().replace("SHARED", "UB") : "GM");
