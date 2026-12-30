@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { inspectPython } from "../collector/python.ts";
-import { crossBundle, helperNames, siblingNames, trialLaunch } from "../collector/cross-input.ts";
+import {
+  crossBundle,
+  helperNames,
+  paddingHint,
+  siblingNames,
+  trialLaunch,
+} from "../collector/cross-input.ts";
 import { simulateCross } from "../collector/cross-source.ts";
 import { scheduleCross } from "../collector/cross-schedule.ts";
 import { ratesFor } from "../viewer/estimate.ts";
@@ -123,6 +129,42 @@ def send(index):
     T.ascend_cross_core_set_flag(2,"PIPE_MTE3",index)`,
 };
 const file = inspectPython(source);
+test("Trial inputs align dynamic token counts, batch ends, lengths, grid and padded row stride", () => {
+  const raw = `from .limits import PADDED_SAMPLES
+def partition():
+    n = T.dynamic("tokens")
+    width = T.dynamic("samples")
+    pitch = T.dynamic("pitch")
+    @T.prim_func
+    def stream(X:T.StridedTensor((n,width),(pitch,1),"int16"), Ends:T.Tensor((3,), "int32"), Lens:T.Tensor((3,), "int32"), launch_blocks:T.int32):
+        with T.Kernel(launch_blocks) as tid:
+            tile = T.alloc_shared((PADDED_SAMPLES,), "int16")
+            with T.Cube():
+                if tid < Ends[2]:
+                    T.copy(X[tid,:],tile)
+            with T.Vector(2) as lane:
+                if Lens[lane] > 0:
+                    T.copy(tile,X[tid,:])
+    return stream`;
+  const limits = { name: "limits.py", raw: "PADDED_SAMPLES = 192" };
+  const b = crossBundle(inspectPython(raw), 0, [limits]);
+  const values = trialLaunch(b.file, b.k, chip);
+  assert.equal(values.width, 192);
+  assert.equal(values.pitch, values.width);
+  assert.equal(values.launch_blocks, ratesFor(chip).cores);
+  assert.equal(trialLaunch(b.file, b.k, "Ascend 910B").launch_blocks, 24);
+  assert.equal(values.Ends.at(-1), values.n);
+  assert.deepEqual(
+    values.Lens,
+    values.Ends.map((v, i) => v - (values.Ends[i - 1] ?? 0)),
+  );
+  assert.equal(paddingHint(b, values), undefined);
+  const padded = { ...values, Ends: [1, 2, 3] };
+  assert.match(paddingHint(b, padded), /3 of 128 tokens.*125 rows/);
+  assert.deepEqual(padded.Ends, [1, 2, 3]);
+  const other = crossBundle(inspectPython(raw.replace('"tokens"', '"elements"')), 0, [limits]);
+  assert.equal(paddingHint(other, padded), undefined);
+});
 const shared = { name: "layout.py", raw: "BASE = 3\nLANES = BASE * 4\nPARTS = 3\nOUTER = 99" };
 const folded = inspectPython(
   `from .layout import (LANES, PARTS)

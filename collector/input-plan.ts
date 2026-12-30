@@ -207,7 +207,7 @@ export function inputPlan(left: SourceSide, right?: SourceSide) {
       .slice(0, 4)
       .map((v) => ({ origin: limits.has(name) ? "Constraint" : "Example", values: { [name]: v } }));
   }
-  return { fields, seeds, options, limits, main, differences, quick, multiple };
+  return { fields, seeds, options, limits, main, differences, quick, multiple, constants: sides[0].hint.env };
 }
 export type InputPlan = ReturnType<typeof inputPlan>;
 

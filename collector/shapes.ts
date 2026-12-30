@@ -123,7 +123,7 @@ export function suggestions(
       total >= count - 1
     )
       sample = (i) => Math.floor((i * total) / (count - 1));
-    if (/^(?:ends|lengths|seqlens)$/.test(key) && Number.isSafeInteger(total) && total >= count)
+    if (/^(?:ends|lens|lengths|seqlens)$/.test(key) && Number.isSafeInteger(total) && total >= count)
       sample = (i) =>
         Math.floor(((i + 1) * total) / count) - (key === "ends" ? 0 : Math.floor((i * total) / count));
     if (/^(?:pos|positions|positionids|indices|slots?)$/.test(key)) sample = (i) => i;

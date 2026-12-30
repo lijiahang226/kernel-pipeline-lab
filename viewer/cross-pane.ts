@@ -3,6 +3,7 @@ import {
   crossBundle,
   trialLaunch,
   helperNames,
+  paddingHint,
   siblingNames,
   type Companion,
   type CrossBundle,
@@ -170,6 +171,8 @@ export function showCross(form: HTMLFormElement, target: string, first: Source, 
       const suggested: CrossInputs = Object.create(null);
       for (const [i, plan] of plans.entries()) {
         constants[i].textContent = plan.imported.join(" · ");
+        const hint = paddingHint(bundles[i], inputs[i]);
+        if (hint) result.append(node("p", "cross-warning", (second ? sideName(i) + " · " : "") + hint));
         for (const key of plan.scenarios) {
           if (!Object.hasOwn(inputs[i], key)) {
             suggested[key] = { sequence: 0 };

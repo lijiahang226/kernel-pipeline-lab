@@ -11,7 +11,7 @@ import {
 } from "./python.ts";
 import { inputPlan, fillBlanks } from "./input-plan.ts";
 import { read, suggestions } from "./shapes.ts";
-import type { Chip } from "./source-settings.ts";
+import { profile, type Chip } from "./source-settings.ts";
 
 export type Companion = { name: string; raw: string };
 export type Sequence = { sequence: number; patch?: Record<string, number> };
@@ -130,11 +130,78 @@ export function crossBundle(file: SourceFile, index: number, helpers: Companion[
 }
 export type CrossBundle = ReturnType<typeof crossBundle>;
 
+function dynamicAxes(file: SourceFile, k: Kernel) {
+  const axes = new Map<string, string>();
+  for (const n of k.constants) {
+    const { left, right } = assignment(n);
+    if (left.length !== 1 || right.length !== 1) continue;
+    const label = /^T\.dynamic\(\s*["'](\w+)["']\s*\)$/.exec(file.text(right[0]));
+    if (label) axes.set(file.text(left[0]), label[1].toLowerCase());
+  }
+  return axes;
+}
+function tokenFields(k: Kernel, axes: Map<string, string>) {
+  const tokens = k.fields.filter(
+    (f) => f.kind === "number" && /^(num_)?tokens$/i.test(axes.get(f.name) ?? f.name),
+  );
+  const ends = k.fields.find(
+    (f) => f.kind === "array" && /^ends$/i.test(f.name) && f.controlShape?.length === 1,
+  );
+  if (tokens.length === 1 && ends) return { count: tokens[0].name, ends: ends.name };
+}
+export function paddingHint({ file, k }: CrossBundle, inputs: CrossInputs) {
+  const fields = tokenFields(k, dynamicAxes(file, k));
+  if (!fields) return;
+  const total = inputs[fields.count];
+  const ends = inputs[fields.ends];
+  if (typeof total !== "number" || !Array.isArray(ends) || !ends.length) return;
+  const last = ends.at(-1)!;
+  if (Number.isSafeInteger(last) && last >= 0 && last < total)
+    return (
+      fields.ends +
+      " covers " +
+      last +
+      " of " +
+      total +
+      " tokens. Check for padding in the remaining " +
+      (total - last) +
+      (total - last === 1 ? " row." : " rows.")
+    );
+}
+
 export function trialLaunch(file: SourceFile, k: Kernel, chip: Chip) {
   const plan = inputPlan({ file, index: file.kernels.indexOf(k), name: "kernel.py" });
   const initial = Object.fromEntries(plan.fields.map((f) => [f.name, plan.seeds.get(f.name)?.value ?? ""]));
+  const axes = dynamicAxes(file, k);
+  for (const [key, label] of axes) {
+    if (plan.seeds.get(key)?.origin !== "Example" || !plan.fields.some((f) => f.stride?.width === key))
+      continue;
+    const padded = k.constants.flatMap((statement) => {
+      const target = assignment(statement).left[0];
+      if (!target) return [];
+      const name = file.text(target);
+      if (!/^padded_/i.test(name) || !name.toLowerCase().endsWith("_" + label)) return [];
+      const value = plan.constants.get(name);
+      return typeof value === "number" && value > 0 && Number.isSafeInteger(value) ? [value] : [];
+    });
+    if (padded.length !== 1) continue;
+    const width = String(padded[0]);
+    const allowed = plan.limits.get(key);
+    if ((!allowed || allowed.includes(width)) && Number(width) % plan.multiple(key, initial) === 0)
+      initial[key] = width;
+  }
   for (const [key, seed] of fillBlanks(plan, initial, chip, true)) initial[key] = seed.value;
-  for (const [key, v] of suggestions(plan.fields, initial, chip, true))
+  const tokens = tokenFields(k, axes);
+  const context = tokens ? { ...initial, tokens: initial[tokens.count] } : initial;
+  if (
+    tokens &&
+    Object.hasOwn(initial, "launch_blocks") &&
+    !plan.seeds.has("launch_blocks") &&
+    /^\d+$/.test(context.tokens) &&
+    /\bT\.Kernel\(\s*launch_blocks\b/.test(file.text(k.entry))
+  )
+    initial.launch_blocks = String(Math.min(profile(chip).cores, Math.max(1, Number(context.tokens))));
+  for (const [key, v] of suggestions(plan.fields, context, chip, true))
     if (Object.hasOwn(initial, key) && !plan.seeds.has(key)) initial[key] = v;
   const result = Object.fromEntries(
     plan.fields.map((f) => [f.name, read(f, initial[f.name])]),
