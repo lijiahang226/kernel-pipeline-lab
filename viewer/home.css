@@ -19,6 +19,8 @@ body.home>header,body.home main>:not(#notice),body:not(.home) #start,
 #remote:has(.gh-result:not(:empty)) #list-files:hover{background:#eef3fc}
 .share-meta .share-shape{color:var(--ink);margin:3px 0 6px;max-height:3.5em;overflow:auto}
 .gh-hint,#drop-zone p,.local-note{font-size:13px;color:var(--secondary);margin-top:8px}
+#gh-usage{margin-top:8px;font-size:12px;color:var(--quiet);font-variant-numeric:tabular-nums}
+#gh-usage.low{color:#85500d;font-weight:600}
 .divider{gap:14px;font-size:13px;color:var(--quiet);margin:24px 0}
 .divider:before,.divider:after{content:"";flex:1;border-top:1px solid var(--rule)}
 #drop-zone{padding:27px 24px;gap:18px;border:1px dashed #afbdce;background:#fafbfd;border-radius:6px}

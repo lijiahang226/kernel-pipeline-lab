@@ -65,9 +65,13 @@ const html = read("viewer/shell.html")
     "/*APP*/",
     () => licenses + "\n" + result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script"),
   );
+const worker = process.env.KERNELTEMPO_WORKER_ORIGIN?.trim() ?? "";
+if (worker && !/^https:\/\/kerneltempo-public\.[a-z0-9][a-z0-9-]{0,61}[a-z0-9]\.workers\.dev$/.test(worker))
+  throw Error("Expected the HTTPS workers.dev origin of kerneltempo-public without a path.");
 const [entry] = (
   await build({
     entryPoints: ["viewer/github-pane.ts"],
+    define: { __WORKER_ORIGIN__: JSON.stringify(worker) },
     bundle: true,
     minifyWhitespace: true,
     write: false,
@@ -79,7 +83,7 @@ const [entry] = (
 ).outputFiles;
 // Capture the offline shell before parsing any network controls.
 const online = html
-  .replace("default-src 'none'; ", "default-src 'none'; connect-src https://api.github.com; ")
+  .replace("default-src 'none'; ", "default-src 'none'; connect-src " + (worker ? worker + " " : "") + "https://api.github.com; ")
   .replace(
     "</body>",
     () =>

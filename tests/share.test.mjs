@@ -157,8 +157,8 @@ test("Share · only the web build has a network entry and the offline shell is c
   const read = (name) => readFileSync(new URL("../" + name, import.meta.url), "utf8");
   const web = read("index.html"),
     offline = read("offline.html");
-  assert.match(web, /connect-src https:\/\/api\.github\.com;/);
+  assert.match(web, /connect-src (?:https:\/\/kerneltempo-public\.[\w-]+\.workers\.dev )?https:\/\/api\.github\.com;/);
   assert(web.indexOf("document.documentElement.outerHTML") < web.indexOf('id="start"'));
   assert.match(web, /id="pr-link"/);
-  assert.doesNotMatch(offline, /id="start"|connect-src https:|api\.github\.com\/repos\/|#kpl=/);
+  assert.doesNotMatch(offline, /id="start"|connect-src https:|api\.github\.com\/repos\/|workers\.dev|#kpl=/);
 });

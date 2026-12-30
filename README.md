@@ -25,7 +25,7 @@ To reopen a link shared before the rename, paste the full URL into the [KernelTe
 
 Use **Fill all blanks** to complete missing inputs. Check **Example** and **Trial** values before using the estimates. **More inputs** reveals constants and generated control arrays. **Save defaults** remembers the chip and changed scalars in this browser for the same files and kernel. **Forget** removes that preset. [Input guide](docs/OFFLINE.md#shape--constants)
 
-Local files stay in the browser. The viewer fetches public metadata and code from `api.github.com` without credentials. Inspect reports and agent briefs before sharing them. They can include identifiers, shape values, source locations and imported measurements.
+Local files stay in the browser. Public links load repository names, revisions and file paths through the [optional Cloudflare Worker](worker/README.md) or directly from GitHub in standalone builds. The Worker uses a dedicated OAuth app to read public data. It never needs your GitHub login. Inspect reports and agent briefs before sharing them. They can include identifiers, shape values, source locations and imported measurements.
 
 For separate `T.Cube()` and `T.Vector(...)` scopes, choose **Simulate pipeline** or open two files and choose **Compare pipelines**. Review the chip, block and shared inputs. Add imported Python helpers locally for each version. Use **Inspect structure** to follow buffers through alternative branches without resolving a shape.
 

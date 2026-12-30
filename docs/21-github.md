@@ -59,7 +59,9 @@ GitHub 可能只返回算子内部的几行修改。没有标记时仍可从 **A
 ## 范围和限制
 
 - 执行 `npm run build` 生成首页 `index.html` 和离线版 `offline.html`，旧入口 `github.html` 自动转到首页。离线发布包内的 `index.html` 仍为纯离线查看器。
-- 联网入口通过 [GitHub 的跨域 REST 接口](https://docs.github.com/en/rest/using-the-rest-api/using-cors-and-jsonp-to-make-cross-origin-requests)匿名读取元数据、补丁和选中的文件。请求仅发往 `api.github.com`，不提交本地文件、参数、分析结果或登录凭据。仓库名、提交号、文件路径和访问者网络信息会到达 GitHub。
-- PR 的一次列表查询通常使用两次请求，commit 使用一次。单版再读取一份文件，双版再读取两份。[匿名请求有额度限制](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)。私有仓库、网络不可用或额度不足时，请用已有的本地源码。
+- 联网入口只读取公开仓库的元数据、补丁和选中的文件。默认构建直接访问 GitHub。配置了[只读 Worker](../worker/README.md) 的 HTTPS 站点通过 Cloudflare 向 GitHub 请求公开数据。仓库名、提交号和文件路径会经过这两项服务。Worker 使用访问者的网络地址限流。不会向它提交本地源码、shape、芯片设置、分析结果或用户登录凭据。
+- [GitHub REST 请求额度](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)有两种标识。**for the site** 表示全站共享应用额度，通常每小时 5,000 次。**for this network** 表示匿名请求按出口 IP 共享，通常每小时 60 次。页面显示最近一次响应中的额度和本地重置时间，不轮询。Worker 也会限制短时间内的请求。
+- 首次列出 PR 文件通常需要两次请求，commit 需要一次。每份选中的源码再用一次。页面在内存中最多保留 12 个版本的文件列表和 12 份源码。重新列出 PR 时仍检查两端提交。提交未变时复用列表和已读的文件。完整提交号的 commit 和分享链接也可复用缓存。
+- 额度用尽时，保持当前页面打开。若此前在本页读过同一 PR，可点 **Use cached files**，核对提交号后分析已读完整的文件。缓存可能落后于最新版本，刷新或关闭页面会清空它。首次读取的版本需要等额度恢复，或直接拖入本地源码。
 - 当前读取[提交或差异接口](https://docs.github.com/en/rest/commits/commits)的首批文件。PR 最多列出 300 个变更文件，commit 最多列出 100 个。列表达到上限或数量不一致时显示可能不完整的提示。只读取所选的 UTF-8 Python 文件，每份最多 1 MiB。不会下载依赖树或执行 Python。
 - 时间、重叠率、计算间隙、等待和活跃组差异均来自所选输入与静态模型。Vector 内部显示逻辑发射槽。结果不能替代硬件时间或证明实际加速。

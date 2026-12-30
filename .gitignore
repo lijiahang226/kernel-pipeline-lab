@@ -6,6 +6,9 @@ captures/
 reports/
 .env
 .env.*
+.dev.vars
+.dev.vars.*
+.wrangler/
 *.local
 *.zip
 *.pem

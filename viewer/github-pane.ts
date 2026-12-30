@@ -1,6 +1,16 @@
 import type { SourcePicker } from "./source-session.ts";
 import { box, btn, node } from "./widgets.ts";
-import { inspectLink, fetchSource, parseBlob, type Ref, type Candidate } from "./github.ts";
+import {
+  cachedPull,
+  inspectLink,
+  fetchSource,
+  GitHubLimitError,
+  localTime,
+  parseBlob,
+  sharedReader,
+  type Ref,
+  type Candidate,
+} from "./github.ts";
 import { filePicker } from "./github-files.ts";
 import { decodeShare } from "./share.ts";
 import { shareDialog } from "./share-pane.ts";
@@ -16,6 +26,17 @@ const result = form.querySelector<HTMLElement>(".gh-result")!;
 const error = form.querySelector<HTMLElement>(".source-error")!;
 const back = $("back");
 const progress = $("replay-progress");
+const quota = $("gh-usage");
+let clearQuota: number | undefined;
+function showUsage(remaining: number, limit: number, reset: number) {
+  quota.textContent =
+    "GitHub API · " + remaining + "/" + limit +
+    (sharedReader ? " left for the site" : " left for this network") + " · Resets at " + localTime(reset);
+  quota.classList.toggle("low", remaining < 4);
+  quota.hidden = false;
+  window.clearTimeout(clearQuota);
+  clearQuota = window.setTimeout(() => (quota.hidden = true), reset - Date.now());
+}
 const home = () => document.body.classList.contains("home");
 let controller: AbortController | undefined;
 let title = document.title;
@@ -35,7 +56,7 @@ link.oninput = () => {
   result.replaceChildren();
   error.textContent = "";
 };
-async function busy(button: HTMLButtonElement, job: (signal: AbortSignal) => Promise<void>) {
+async function busy(button: HTMLButtonElement, job: (signal: AbortSignal) => Promise<void>, listing?: string) {
   stop();
   const work = (controller = new AbortController());
   const title = button.textContent;
@@ -52,15 +73,32 @@ async function busy(button: HTMLButtonElement, job: (signal: AbortSignal) => Pro
   try {
     await job(work.signal);
   } catch (e) {
-    if (!work.signal.aborted)
-      error.textContent =
-        e instanceof TypeError
-          ? "Cannot reach GitHub. Check the URL and connection or open local files."
-          : (e as Error).message;
+    if (work.signal.aborted) return;
+    error.textContent =
+      e instanceof TypeError
+        ? "Cannot reach the GitHub reader. Check the URL and connection or open local files."
+        : (e as Error).message;
+    if (e instanceof GitHubLimitError && listing) {
+      const cached = cachedPull(listing);
+      if (cached)
+        error.append(
+          " ",
+          btn(
+            "Use cached files · " + cached.head.slice(0, 10),
+            () => {
+              error.textContent = "";
+              show(cached);
+              result.prepend(node("p", "gh-partial", "Cached files only. This revision may be out of date."));
+            },
+            "link",
+          ),
+        );
+    }
   } finally {
     if (controller === work) {
       button.textContent = title;
       stop();
+      if (error.textContent) error.scrollIntoView({ block: "nearest" });
     }
   }
 }
@@ -135,7 +173,7 @@ function show(data: Awaited<ReturnType<typeof inspectLink>>) {
           const before =
             choice.after && custom.open && override.value.trim() ? parseBlob(override.value) : choice.before;
           const selected = [before, choice.after].filter((r): r is Ref => !!r);
-          const sources = await Promise.all(selected.map((r) => fetchSource(r, signal)));
+          const sources = await Promise.all(selected.map((r) => fetchSource(r, signal, showUsage)));
           if (signal.aborted || !active()) return;
           await picker.openSources(
             sources.map((file, i) => ({
@@ -223,7 +261,7 @@ async function replay(hash: string) {
     const data = await decodeShare(hash);
     if (signal.aborted) return;
     progress.textContent = "Loading pinned source · " + data.chip;
-    const files = await Promise.all(data.sources.map((ref) => fetchSource(ref, signal)));
+    const files = await Promise.all(data.sources.map((ref) => fetchSource(ref, signal, showUsage)));
     if (signal.aborted || !active()) return;
     progress.textContent = "Analyzing " + data.sources[0].kernel + "…";
     await picker.openSources(
@@ -245,11 +283,15 @@ form.onsubmit = (e) => {
     void replay(input.slice(hash));
     return;
   }
-  void busy(load, async (signal) => {
-    result.replaceChildren();
-    const data = await inspectLink(input, signal);
-    if (!signal.aborted && active()) show(data);
-  });
+  void busy(
+    load,
+    async (signal) => {
+      result.replaceChildren();
+      const data = await inspectLink(input, signal, showUsage);
+      if (!signal.aborted && active()) show(data);
+    },
+    input,
+  );
 };
 picker.onLocal = () => {
   stop();

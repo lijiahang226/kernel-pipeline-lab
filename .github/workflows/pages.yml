@@ -29,6 +29,8 @@ jobs:
           python-version: '3.12'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run site -- "$RUNNER_TEMP/lab-site"
+        env:
+          KERNELTEMPO_WORKER_ORIGIN: ${{ vars.KERNELTEMPO_WORKER_ORIGIN }}
       - run: npm run test:unit
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

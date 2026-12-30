@@ -1,0 +1,21 @@
+name = "kerneltempo-public"
+main = "reader.mjs"
+compatibility_date = "2026-06-01"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
+
+[vars]
+SITE_ORIGIN = "https://lijiahang226.github.io"
+
+[[ratelimits]]
+name = "REQUESTS"
+namespace_id = "572618"
+simple = { limit = 30, period = 60 }
+
+[[ratelimits]]
+name = "UPSTREAM"
+namespace_id = "572619"
+simple = { limit = 75, period = 60 }

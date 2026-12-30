@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseLink, parseBlob, candidates, inspectLink, fetchSource } from "../viewer/github.ts";
+import { parseLink, parseBlob, candidates, inspectLink, fetchSource, cachedPull } from "../viewer/github.ts";
 
 const repo = "org/project",
   root = "https://github.com/" + repo;
@@ -117,19 +117,75 @@ test("GitHub · PR freezes both tips, uses the merge base, and reads only the se
   );
 });
 
-test("GitHub · root commits, merge commits and API errors", async (t) => {
+test("GitHub · root and merge commits, pinned listing reuse and cancellation", async (t) => {
   const { signal } = new AbortController();
   const commit = { sha: head, files: [{ filename: "op.py", status: "modified" }] };
   const responses = [
     { ...commit, parents: [] },
-    { ...commit, parents: [{ sha: base }, { sha: ancestor }] },
+    { ...commit, sha: base, parents: [{ sha: head }, { sha: ancestor }] },
   ];
   t.mock.method(globalThis, "fetch", async () =>
     responses.length ? Response.json(responses.shift()) : new Response("", { status: 429 }),
   );
   assert.equal((await inspectLink(root + "/commit/" + head, signal)).choices[0].before, undefined);
-  const merge = await inspectLink(root + "/commit/" + head, signal);
+  assert.equal((await inspectLink(root + "/commit/" + head, signal)).choices[0].before, undefined);
+  await assert.rejects(inspectLink(root + "/commit/" + head, AbortSignal.abort()), /abort/i);
+  const merge = await inspectLink(root + "/commit/" + base, signal);
   assert.equal(merge.subtitle, "First parent");
-  assert.equal(merge.choices[0].before.sha, base);
-  await assert.rejects(inspectLink(root + "/pull/23", signal), /anonymous limit/);
+  assert.equal(merge.choices[0].before.sha, head);
+  await assert.rejects(inspectLink(root + "/pull/23", signal), /temporarily limiting/);
+});
+
+test("GitHub · recheck PR tips, reuse immutable data and load changed sources", async (t) => {
+  const endpoints = [];
+  let tip = head, target = base;
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const endpoint = url.split("/")[6];
+    endpoints.push(endpoint);
+    if (endpoint === "pulls")
+      return Response.json({ head: { sha: tip }, base: { sha: target }, changed_files: 1 });
+    if (endpoint === "compare")
+      return Response.json({ merge_base_commit: { sha: target }, files: [{ filename: "m.py", status: "modified" }] });
+    assert.equal(endpoint, "contents");
+    return Response.json({ type: "file", path: "m.py", encoding: "base64", content: "YQ==", size: 1 });
+  });
+  const { signal } = new AbortController();
+  async function open() {
+    const pair = (await inspectLink(root + "/pull/42", signal)).choices[0];
+    return Promise.all([fetchSource(pair.before, signal), fetchSource(pair.after, signal)]);
+  }
+  assert.equal(cachedPull(root + "/pull/42"), undefined);
+  const first = await open();
+  assert.equal(cachedPull(root + "/pull/42/files").choices.length, 1);
+  assert.equal(cachedPull(root + "/pull/4"), undefined);
+  assert.equal(cachedPull(root + "/pull/123"), undefined);
+  assert.deepEqual(endpoints.splice(0), ["pulls", "compare", "contents", "contents"]);
+  assert.equal((await open())[1], first[1]);
+  assert.deepEqual(endpoints.splice(0), ["pulls"]);
+  tip = "d".repeat(40);
+  assert.notEqual((await open())[1], first[1]);
+  assert.equal(cachedPull(root + "/pull/42").head, tip);
+  assert.deepEqual(endpoints.splice(0), ["pulls", "compare", "contents"]);
+  target = ancestor;
+  assert.notEqual((await open())[0], first[0]);
+  assert.deepEqual(endpoints, ["pulls", "compare", "contents"]);
+});
+
+test("GitHub · distinguish exhausted quota, temporary throttling and forbidden access", async (t) => {
+  const reset = Math.floor(Date.now() / 1000) + 1200;
+  const usage = [];
+  const headers = { "x-ratelimit-limit": "60", "x-ratelimit-remaining": "0", "x-ratelimit-reset": String(reset) };
+  const responses = [
+    new Response("", { status: 403, headers }),
+    new Response("", { status: 429, headers: { "retry-after": "30" } }),
+    Response.json({ message: "secondary rate limit" }, { status: 403 }),
+    new Response("", { status: 403 }),
+  ];
+  t.mock.method(globalThis, "fetch", async () => responses.shift());
+  const query = () => inspectLink(root + "/pull/87", new AbortController().signal, (...info) => usage.push(info));
+  await assert.rejects(query(), /anonymous quota used up.*Retry at .*local time/);
+  assert.deepEqual(usage, [[0, 60, reset * 1000]]);
+  await assert.rejects(query(), /temporarily limiting.*Retry at .*local time/);
+  await assert.rejects(query(), /temporarily limiting.*Retry later/);
+  await assert.rejects(query(), /denied access \(403\)/);
 });
