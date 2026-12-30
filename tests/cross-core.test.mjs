@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { inspectPython } from "../collector/python.ts";
-import { crossBundle, helperNames } from "../collector/cross-input.ts";
+import { crossBundle, helperNames, siblingNames, trialLaunch } from "../collector/cross-input.ts";
 import { simulateCross } from "../collector/cross-source.ts";
 import { scheduleCross } from "../collector/cross-schedule.ts";
 import { ratesFor } from "../viewer/estimate.ts";
@@ -123,6 +123,64 @@ def send(index):
     T.ascend_cross_core_set_flag(2,"PIPE_MTE3",index)`,
 };
 const file = inspectPython(source);
+const shared = { name: "layout.py", raw: "BASE = 3\nLANES = BASE * 4\nPARTS = 3\nOUTER = 99" };
+const folded = inspectPython(
+  `from .layout import (LANES, PARTS)
+HEIGHT = LANES // PARTS
+LINES = HEIGHT // 2
+` +
+    source.replace(
+      "with T.Cube():",
+      `bank=T.alloc_shared((HEIGHT,6),"float32")
+        strip=T.view(bank,(LINES,24),dtype="bfloat16")
+        with T.Cube():`,
+    ),
+);
+test("Only direct sibling modules are fetched for named relative imports", () => {
+  const mixed = inspectPython(
+    `from ..parent import width
+from absolute import dim
+from .nested.defs import cols
+from .all import *
+from .relay import recv
+` + source,
+  );
+  assert.deepEqual(siblingNames(mixed), ["relay.py"]);
+  assert.deepEqual(siblingNames(folded), ["layout.py", "relay.py"]);
+});
+test("Defaults use imported constants and their dependencies before sizing typed views", () => {
+  const b = crossBundle(folded, 0, [relay, shared]);
+  const values = trialLaunch(b.file, b.k, chip);
+  assert(!Object.hasOwn(values, "LANES"));
+  assert(!Object.hasOwn(values, "PARTS"));
+  assert(!b.file.raw.includes("OUTER = 99"));
+  const m = simulateCross(b, { ...values, Enabled: [1, 1] }, chip);
+  assert.deepEqual(m.imported, ["BASE = 3", "LANES = 12", "PARTS = 3"]);
+  assert(m.steps.some((s) => s.kind === "cube"));
+  const original = crossBundle(folded, 0, [relay]);
+  assert.throws(
+    () => simulateCross(original, { LANES: 4, PARTS: 4 }, chip),
+    (e) => {
+      assert.match(e.message, /Python L\d+ · strip\.shape\[0\].*LINES = 0.*HEIGHT = 1.*LANES = 4.*PARTS = 4/);
+      assert.equal(e.snippet[1], "LINES");
+      assert.equal(
+        folded.raw.split("\n")[Number(e.message.match(/L(\d+)/)[1]) - 1].trim(),
+        e.snippet.join(""),
+      );
+      assert(e.references.has("PARTS"));
+      return true;
+    },
+  );
+});
+test("View diagnostics distinguish byte mismatch, invalid dtype and implicit shape", () => {
+  function run(expr) {
+    const raw = folded.raw.replace('T.view(bank,(LINES,24),dtype="bfloat16")', expr);
+    return simulateCross(crossBundle(inspectPython(raw), 0, [shared, relay]), { Enabled: [1, 1] }, chip);
+  }
+  assert.throws(() => run('T.view(bank,(LINES,12),"bfloat16")'), /48 bytes.*bank has 96 bytes/);
+  assert.throws(() => run('T.view(bank, dtype="odd")'), /Unsupported data type odd for strip/);
+  assert.doesNotThrow(() => run("T.view(src=bank, shape=None, dtype=None)"));
+});
 test("Selected block, short-circuit not, imported macros, staged GEMM and source lines", () => {
   assert.deepEqual(helperNames(file, true), ["relay.py"]);
   const bundle = crossBundle(file, 0, [relay]);
@@ -157,6 +215,15 @@ test("Scenario values for computed control words are explicit and bounds checked
   assert.deepEqual(simulateCross(bundle, inputs, chip, 1).scenarios, ["Enabled"]);
   assert.throws(() => simulateCross(bundle, { Enabled: [0] }, chip, 1), /Enabled\[1\]/);
   assert.throws(() => simulateCross(bundle, { Enabled: { sequence: 0.5 } }, chip), /sequence start/);
+  assert.throws(() => simulateCross(bundle, {}, chip, 1), /Provide Enabled/);
+  assert.throws(() => simulateCross(bundle, { Enabled: [] }, chip, 1, undefined, true), /Provide Enabled/);
+  assert.throws(
+    () => simulateCross(crossBundle(file, 0, [relay]), {}, chip, 1, undefined, true),
+    /Provide Enabled/,
+  );
+  const trial = simulateCross(bundle, {}, chip, 1, undefined, true);
+  assert.deepEqual(trial.scenarios, ["Enabled"]);
+  assert.deepEqual(trial.steps, simulateCross(bundle, { Enabled: { sequence: 0 } }, chip, 1).steps);
 });
 test("A scalar mailbox requires a matching handoff after publication", () => {
   const mailbox = `@T.prim_func

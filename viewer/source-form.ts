@@ -224,8 +224,8 @@ export function sourceForm(
             "border",
           ),
         );
-      const a = { file, index: pick.selectedIndex, name };
-      const b = other && { file: other.file, index: second.selectedIndex, name: other.name };
+      const a = { file, index: pick.selectedIndex, name, ref: draft.ref };
+      const b = other && { ...other, index: second.selectedIndex };
       const left = hasEngineScopes(file, current()),
         right = b && hasEngineScopes(b.file, b.file.kernels[b.index]);
       if (left)

@@ -29,6 +29,7 @@ export type SharedAnalysis = {
 };
 
 export type SourcePicker = HTMLInputElement & {
+  readHelpers?: (ref: Ref, names: string[], signal: AbortSignal) => Promise<{ name: string; raw: string }[]>;
   openSources(
     sources: { file: File; ref: Ref; side: "Before" | "After" }[],
     signal: AbortSignal,

@@ -4,6 +4,7 @@ import {
   cachedPull,
   inspectLink,
   fetchSource,
+  fetchHelpers,
   GitHubLimitError,
   localTime,
   parseBlob,
@@ -293,6 +294,7 @@ form.onsubmit = (e) => {
     input,
   );
 };
+picker.readHelpers = (ref, names, signal) => fetchHelpers(ref, names, signal, showUsage);
 picker.onLocal = () => {
   stop();
   clearLink();

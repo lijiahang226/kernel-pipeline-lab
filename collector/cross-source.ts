@@ -1,4 +1,4 @@
-import { assignment, body, children, params, walk, type Node } from "./python.ts";
+import { assignment, body, children, items, params, walk, type Node } from "./python.ts";
 import {
   argumentsOf,
   expressions,
@@ -24,6 +24,7 @@ export function simulateCross(
   chip: Chip,
   block = 0,
   overrides?: Partial<Rates>,
+  suggestControls = false,
 ) {
   const { file, k, where } = bundle;
   const { text, fail } = file;
@@ -72,6 +73,9 @@ export function simulateCross(
       }
       return saved.v;
     }
+    if (suggestControls && t.space === "UB" && !Object.hasOwn(inputs, t.name) && !sequences.has(t.name)) {
+      sequences.set(t.name, { sequence: 0 });
+    }
     const seq = sequences.get(t.name);
     const arr = plain[t.name];
     const v = seq ? (seq.patch?.[i] ?? seq.sequence + i) : Array.isArray(arr) ? arr[i] : undefined;
@@ -97,23 +101,75 @@ export function simulateCross(
     const { line, name } = where(n.from);
     return sites.push({ core, kind, pipe, label, line, path: name, work, ...extra }) - 1;
   }
+  const definitions = new Map<string, Node>();
+  function dimensionError(name: string, shape: Node, axis: number, actual: number, e: Env) {
+    const dim = ["TupleExpression", "ArrayExpression"].includes(shape.name)
+      ? (items(shape)[axis]?.[0] ?? shape)
+      : shape;
+    const keys = new Set<string>();
+    const collect = (n: Node) => {
+      if (n.name === "VariableName" && typeof e.get(text(n)) === "number") keys.add(text(n));
+    };
+    walk(dim, collect);
+    for (const key of keys) {
+      if (keys.size >= 12) break;
+      const rhs = definitions.get(key);
+      if (rhs) walk(rhs, collect);
+    }
+    const values = [...keys].filter((key) => key !== text(dim)).slice(0, 12);
+    const detail = values.map((key) => key + " = " + String(e.get(key))).join(", ");
+    return fail(
+      dim,
+      name +
+        ".shape[" +
+        axis +
+        "] must be a positive integer. " +
+        text(dim) +
+        " = " +
+        actual +
+        (detail ? " (" + detail + ")" : ""),
+      [...keys].find((key) => Object.hasOwn(inputs, key)),
+      definitions,
+    );
+  }
   function allocate(name: string, n: Node, e: Env) {
     const { op, pos, kw } = argumentsOf(file, n);
-    const alias = ["T.reshape", "T.view"].includes(op) ? tensor(pos[0], e) : undefined;
-    const shape = value(pos[alias ? 1 : 0], e);
-    const dtype =
-      alias && pos.length === 2
-        ? alias.dtype
-        : String(value(kw.get("dtype") ?? pos[op === "T.StridedTensor" || alias ? 2 : 1], e));
+    const view = op === "T.view" || op === "T.reshape";
+    const src = kw.get("src") ?? pos[0];
+    if (view && !src) return fail(n, "Missing source buffer for " + name);
+    const alias = view ? tensor(src, e) : undefined;
+    const shapeNode = kw.get("shape") ?? pos[view ? 1 : 0];
+    const shape = shapeNode && shapeNode.name !== "None" ? value(shapeNode, e) : alias?.shape;
+    if (!Array.isArray(shape) || !shape.length)
+      return fail(shapeNode ?? n, "Expected a non-empty shape for " + name);
+    const axis = shape.findIndex((d) => !Number.isSafeInteger(d) || d <= 0);
+    if (axis >= 0) return dimensionError(name, shapeNode ?? n, axis, shape[axis], e);
+    const dtypeNode = kw.get("dtype") ?? pos[op === "T.StridedTensor" || view ? 2 : 1];
+    const dtype = dtypeNode && dtypeNode.name !== "None" ? String(value(dtypeNode, e)) : alias?.dtype;
+    if (!dtype) return fail(dtypeNode ?? n, "Missing data type for " + name);
     const width = widths.get(dtype);
-    if (
-      !width ||
-      !Array.isArray(shape) ||
-      !shape.length ||
-      shape.some((i) => i <= 0) ||
-      !Number.isSafeInteger(product(shape) * width)
-    )
-      return fail(n, "Check the shape and data type of " + name);
+    if (!width) return fail(dtypeNode ?? n, "Unsupported data type " + dtype + " for " + name);
+    const bytes = product(shape) * width;
+    if (!Number.isSafeInteger(bytes))
+      return fail(shapeNode ?? n, "Buffer size exceeds the safe range for " + name);
+    if (alias && bytes !== alias.bytes)
+      return fail(
+        shapeNode ?? dtypeNode ?? n,
+        op +
+          " must preserve storage. " +
+          name +
+          " needs " +
+          bytes +
+          " bytes (" +
+          shape.join(" × ") +
+          " " +
+          dtype +
+          "), but " +
+          alias.name +
+          " has " +
+          alias.bytes +
+          " bytes.",
+      );
     const source = kw.get("data")?.firstChild;
     const original = alias ?? (source ? tensor(source, e) : null);
     const space =
@@ -125,7 +181,7 @@ export function simulateCross(
       space,
       dtype,
       shape,
-      bytes: product(shape) * width,
+      bytes,
     };
     e.set(name, t);
   }
@@ -154,7 +210,10 @@ export function simulateCross(
       const id = emit(n, "scalar", "S", "Store " + t.name);
       const address = cell(t, idx);
       stores.set(address, { v, id, reused: stores.has(address) });
-    } else e.set(name, value(rhs, e));
+    } else {
+      e.set(name, value(rhs, e));
+      if (e === root) definitions.set(name, rhs);
+    }
   }
   function bind(n: Node, e: Env, fn: Node, read: (a: Node) => Value) {
     const { pos, kw } = argumentsOf(file, n);
@@ -455,7 +514,15 @@ export function simulateCross(
       }
     }
   }
-  for (const n of k.constants) assign(n, root);
+  const imported: string[] = [];
+  for (const n of k.constants) {
+    assign(n, root);
+    if (where(n.from).name) {
+      const key = text(assignment(n).left[0]);
+      const v = root.get(key);
+      if (typeof v === "number" || typeof v === "string") imported.push(key + " = " + v);
+    }
+  }
   const tensors: { dtype: string; shape: number[] }[] = [];
   for (const p of params(k.entry)) {
     const decl = p.find((x) => x.name === "TypeDef")?.getChild("CallExpression");
@@ -480,6 +547,6 @@ export function simulateCross(
     )
       fail(node, "The scalar wait has no matching publication after the store.");
   }
-  return { ...result, block, blocks, chip, rates, tensors, scenarios: [...scenarios] };
+  return { ...result, block, blocks, chip, rates, tensors, imported, scenarios: [...scenarios] };
 }
 export type CrossResult = ReturnType<typeof simulateCross>;

@@ -27,7 +27,7 @@ Use **Fill all blanks** to complete missing inputs. Check **Example** and **Tria
 
 Local files stay in the browser. Public links load repository names, revisions and file paths through the [optional Cloudflare Worker](worker/README.md) or directly from GitHub in standalone builds. The Worker uses a dedicated OAuth app to read public data. It never needs your GitHub login. Inspect reports and agent briefs before sharing them. They can include identifiers, shape values, source locations and imported measurements.
 
-For separate `T.Cube()` and `T.Vector(...)` scopes, choose **Simulate pipeline** or open two files and choose **Compare pipelines**. Review the chip, block and shared inputs. Add imported Python helpers locally for each version. Use **Inspect structure** to follow buffers through alternative branches without resolving a shape.
+For separate `T.Cube()` and `T.Vector(...)` scopes, choose **Simulate pipeline** or open two files and choose **Compare pipelines**. For GitHub sources the viewer reads directly imported sibling modules at each selected revision before suggesting inputs. Review imported constants and illustrative branch controls under **Shape & branch controls**. For local files, add the helpers there yourself. Use **Inspect structure** to follow buffers through alternative branches without resolving a shape.
 
 - In **Pipeline**, select a wait to follow its producers. **Critical path** highlights events with zero slack under the selected queue order. The two versions share a time axis.
 - **What-if** reschedules a block or the full grid with one rate, transfer volume or handoff cost changed at a time.

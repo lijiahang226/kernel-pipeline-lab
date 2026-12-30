@@ -297,7 +297,9 @@ export function timeline(r: CrossResult, other?: CrossResult) {
           node(
             "p",
             "cross-warning",
-            "Scenario values replace computed controls for " + assumptions.join(" / ") + ".",
+            "Illustrative branch controls · " +
+              assumptions.join(" / ") +
+              ". Check the assumed values under Shape & branch controls before interpreting the estimate.",
           ),
         ]
       : []),

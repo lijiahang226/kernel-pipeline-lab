@@ -1,12 +1,44 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseLink, parseBlob, candidates, inspectLink, fetchSource, cachedPull } from "../viewer/github.ts";
+import {
+  parseLink,
+  parseBlob,
+  candidates,
+  inspectLink,
+  fetchSource,
+  fetchHelpers,
+  cachedPull,
+} from "../viewer/github.ts";
 
 const repo = "org/project",
   root = "https://github.com/" + repo;
 const head = "a".repeat(40),
   base = "b".repeat(40),
   ancestor = "c".repeat(40);
+
+test("GitHub · bound sibling reads to the selected directory and revision on each side", async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const tail = url.split("/contents/")[1];
+    calls.push(tail);
+    const path = tail.split("?")[0];
+    if (path.endsWith("absent.py")) return new Response("", { status: 404 });
+    return Response.json({ type: "file", path, encoding: "base64", content: "YQ==", size: 1 });
+  });
+  const ref = { repo, sha: base, path: "examples/pair.py" };
+  const names = ["pair.py", "absent.py", "../other.py", "x/y.py", "dims.py", "dims.py"];
+  const signal = new AbortController().signal;
+  for (const sha of [base, head]) {
+    assert.deepEqual(await fetchHelpers({ ...ref, sha }, names, signal), [{ name: "dims.py", raw: "a" }]);
+  }
+  assert.deepEqual(
+    calls,
+    [base, head].flatMap((sha) => ["examples/absent.py?ref=" + sha, "examples/dims.py?ref=" + sha]),
+  );
+  const many = Array.from({ length: 10 }, (_, i) => "part" + i + ".py");
+  assert.equal((await fetchHelpers(ref, many, signal)).length, 8);
+  await assert.rejects(fetchHelpers(ref, names, AbortSignal.abort()), /abort/i);
+});
 
 test("GitHub · resolve only public PR and commit forms and pinned Python links", () => {
   assert.deepEqual(parseLink(root + "/pull/23/files?diff=split#diff"), { repo, kind: "pull", id: "23" });

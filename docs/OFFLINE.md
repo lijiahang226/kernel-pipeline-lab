@@ -6,7 +6,9 @@ Open `index.html` in a recent desktop browser. It works offline. Drop files onto
 
 For kernels with separate Cube and Vector scopes, **Inspect structure** shows source references and flags across both sides of conditions. Loop bodies appear once at each call site.
 
-Choose **Simulate pipeline** to estimate one block. Review **Shape & branch controls** and add local Python helpers together when definitions live in imported modules. The viewer parses these files without executing them. Supply integer arrays for data-dependent branches. For a long consecutive run, `{"sequence": 0, "patch": {"7": -1}}` supplies the index at each position except position 7. These inputs stand in for computed controls. Check the assumed branch before interpreting results.
+Choose **Simulate pipeline** to estimate one block. Open **Shape & branch controls** and select the imported Python helpers together for each local source. The viewer parses these files without executing them and recalculates the suggestions. For a GitHub source, simulation first tries named imports such as `from .layout import WIDTH` in the same directory and commit. Each version accepts up to eight helpers totalling 1 MiB. Local files never trigger a lookup. If a dimension is invalid, the error highlights the expression and links to the inputs used to calculate it.
+
+The first preview and **Reset suggestions** can use consecutive integers for missing control values in local buffers. The chart names these illustrative controls. Check the assumed branch before interpreting results. Replace a suggestion with an integer array or a sequence such as `{"sequence": 0, "patch": {"7": -1}}`, which supplies the index at each position except position 7. **Run simulation** uses your edited scenario and reports missing values.
 
 Choose a wait in the list to see matching signal locations. Cross-core wait merges intervals during which any receiving pipe was blocked. The smaller number below it measures the intersection with internal compute gaps. Other pipes can keep working during a wait. The estimate excludes device launch, caching and compiler scheduling. A cycle or an unpaired flag stops the simulation.
 

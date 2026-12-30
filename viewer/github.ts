@@ -262,3 +262,26 @@ export async function fetchSource(ref: Ref, signal: AbortSignal, usage?: Usage) 
   });
   return remember(sources, key, file);
 }
+
+export async function fetchHelpers(ref: Ref, names: string[], signal: AbortSignal, usage?: Usage) {
+  validateRef(ref);
+  const dir = ref.path.slice(0, ref.path.lastIndexOf("/") + 1);
+  const helpers: { name: string; raw: string }[] = [];
+  const valid = [...new Set(names)].filter(
+    (name) => /^[A-Za-z_]\w*\.py$/.test(name) && dir + name !== ref.path,
+  );
+  let size = 0;
+  for (const name of valid.slice(0, 8)) {
+    try {
+      const file = await fetchSource({ ...ref, path: dir + name }, signal, usage);
+      size += file.size;
+      if (size > 1024 * 1024) break;
+      helpers.push({ name, raw: await file.text() });
+    } catch (error) {
+      signal.throwIfAborted();
+      if (error instanceof GitHubLimitError || error instanceof TypeError || error instanceof DOMException)
+        break;
+    }
+  }
+  return helpers;
+}
